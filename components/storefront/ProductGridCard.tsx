@@ -176,7 +176,6 @@ export function ProductGridCard({
                 style={{
                   objectFit: 'contain',
                   objectPosition: 'center',
-                  padding: '0.25rem',
                   opacity: hoverImgUrl && isHovered ? 0 : 1,
                   transition:
                     'opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -194,7 +193,6 @@ export function ProductGridCard({
                   style={{
                     objectFit: 'contain',
                     objectPosition: 'center',
-                    padding: '0.25rem',
                     opacity: isHovered ? 1 : 0,
                     transition:
                       'opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)',
