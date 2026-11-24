@@ -25,7 +25,7 @@
     "priceINR": 1899900,
     "material": "100% Genuine Full-Grain Cowhide Leather with Solid Brass Hardware",
     "personalisable": true,
-    "featured": true,
+    "featured": false,
     "collections": [
       "bags-and-luggage",
       "luggage-weekender"
@@ -37,7 +37,7 @@
     "name": "2Pack Convertible Laptop Bag",
     "shortDescription": "Dual-purpose convertible laptop bag transforming between structured briefcase and commuter backpack.",
     "description": "A versatile convertible laptop bag engineered to transition seamlessly from boardroom briefcase to commute backpack with concealed ergonomic straps.",
-    "primaryImage": "/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-01.png",
+    "primaryImage": "/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-11.png",
     "gallery": [
       "/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-01.png",
       "/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-02.png",
@@ -70,7 +70,7 @@
     "name": "2Unfold Heritage Laptop Bag",
     "shortDescription": "Signature convertible briefcase and backpack with dedicated 15-inch padded compartment.",
     "description": "Signature multi-functional briefcase and backpack handcrafted in rich vegetable-tanned leather with dedicated padded 15-inch laptop compartment.",
-    "primaryImage": "/images/products/2unfold-laptop-bag-the-cobbleroad/2unfold-laptop-bag-the-cobbleroad-01.png",
+    "primaryImage": "/images/products/2unfold-laptop-bag-the-cobbleroad/2unfold-laptop-bag-the-cobbleroad-08.png",
     "gallery": [
       "/images/products/2unfold-laptop-bag-the-cobbleroad/2unfold-laptop-bag-the-cobbleroad-01.png",
       "/images/products/2unfold-laptop-bag-the-cobbleroad/2unfold-laptop-bag-the-cobbleroad-02.png",
@@ -136,7 +136,7 @@
     "name": "The 2Face Leather Backpack Tan",
     "shortDescription": "Dual-profile heritage leather rucksack in rich tan with solid brass fittings.",
     "description": "A dual-profile heritage rucksack handcrafted in full-grain tan leather with brass hardware and adjustable padded shoulder harness.",
-    "primaryImage": "/images/products/2face-backpack-tan/2face-backpack-tan-01.png",
+    "primaryImage": "/images/products/2face-backpack-tan/2face-backpack-tan-07.png",
     "gallery": [
       "/images/products/2face-backpack-tan/2face-backpack-tan-01.png",
       "/images/products/2face-backpack-tan/2face-backpack-tan-02.png",
@@ -204,7 +204,7 @@
     "priceINR": 1499900,
     "material": "Full-Grain Oil-Pull Leather",
     "personalisable": true,
-    "featured": true,
+    "featured": false,
     "collections": [
       "bags-and-luggage",
       "bagpack"
@@ -272,7 +272,7 @@
     "priceINR": 749900,
     "material": "Full-Grain Saddle Tan Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "messenger-bags"
@@ -284,7 +284,7 @@
     "name": "The Urban Waist & Sling Bag",
     "shortDescription": "Modular ergonomic leather waist and shoulder bag with quick-release brass clasp.",
     "description": "Ergonomic modular leather waist bag featuring twin external zippered pockets and quick-release brass snap buckle.",
-    "primaryImage": "/images/products/waist-bag-leather/waist-bag-leather-01.jpg",
+    "primaryImage": "/images/products/waist-bag-leather/waist-bag-leather-02.png",
     "gallery": [
       "/images/products/waist-bag-leather/waist-bag-leather-01.jpg",
       "/images/products/waist-bag-leather/waist-bag-leather-02.png",
@@ -301,7 +301,7 @@
     "priceINR": 699900,
     "material": "Full-Grain Vegetable-Tanned Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "messenger-bags"
@@ -335,7 +335,7 @@
     "priceINR": 1999900,
     "material": "Heavy-Duty Full-Grain Leather & Breathable Shoe Pod",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "luggage-weekender"
@@ -373,7 +373,7 @@
     "priceINR": 1849900,
     "material": "Signature Full-Grain Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "luggage-weekender"
@@ -385,7 +385,7 @@
     "name": "The Legendary Bhisma Leather Roll-Top Bag",
     "shortDescription": "Expandable roll-top expedition backpack built from indestructible oil-pull leather.",
     "description": "An expandable roll-top expedition backpack handcrafted from thick oil-pull leather, built to withstand torrential commutes and rugged journeys.",
-    "primaryImage": "/images/products/scraped/the-legendary-bhisma-leather-roll-top-bag/the-legendary-bhisma-leather-roll-top-bag-01.png",
+    "primaryImage": "/images/products/the-legendary-bhisma-leather-roll-top-bag/the-legendary-bhisma-leather-roll-top-bag-01.png",
     "gallery": [
       "/images/products/scraped/the-legendary-bhisma-leather-roll-top-bag/the-legendary-bhisma-leather-roll-top-bag-01.png",
       "/images/products/scraped/the-legendary-bhisma-leather-roll-top-bag/the-legendary-bhisma-leather-roll-top-bag-02.png",
@@ -402,7 +402,7 @@
     "priceINR": 1999900,
     "material": "Heavy-Gauge Oil-Pull Leather with Solid Brass G-Hooks",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "bagpack"
@@ -441,7 +441,7 @@
     "priceINR": 1699900,
     "material": "Full-Grain Weather-Treated Leather with High-Density Foam Inserts",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "gear-tool",
       "camera-bag",
@@ -484,7 +484,7 @@
     "priceINR": 1749900,
     "material": "Full-Grain Pull-Up Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "bagpack"
@@ -527,7 +527,7 @@
     "priceINR": 1599900,
     "material": "Obsidian Black Full-Grain Cowhide",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "bagpack"
@@ -539,7 +539,7 @@
     "name": "The Wayfarer Leather Backpack",
     "shortDescription": "Relaxed silhouette commuter backpack with twin quick-access front pouches.",
     "description": "A relaxed silhouette commuter backpack tailored in antique pull-up leather, featuring dual quick-access front pouches.",
-    "primaryImage": "/images/products/the-wayfarer-leather-backpack/the-wayfarer-leather-backpack-01.png",
+    "primaryImage": "/images/products/the-wayfarer-leather-backpack/the-wayfarer-leather-backpack-02.png",
     "gallery": [
       "/images/products/the-wayfarer-leather-backpack/the-wayfarer-leather-backpack-01.png",
       "/images/products/the-wayfarer-leather-backpack/the-wayfarer-leather-backpack-02.png",
@@ -567,7 +567,7 @@
     "priceINR": 1499900,
     "material": "Antique Pull-Up Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "bagpack"
@@ -579,7 +579,7 @@
     "name": "The Ek-Lavya Leather Laptop Sleeve",
     "shortDescription": "Precision-stitched ultra-slim envelope leather sleeve for 13-14 inch laptops.",
     "description": "An ultra-slim, precision-stitched envelope sleeve crafted to fit 13-inch and 14-inch MacBooks with magnetic flap closure.",
-    "primaryImage": "/images/products/the-ek-lavya-leather-laptop-sleeve/the-ek-lavya-leather-laptop-sleeve-01.png",
+    "primaryImage": "/images/products/the-ek-lavya-leather-laptop-sleeve/the-ek-lavya-leather-laptop-sleeve-03.png",
     "gallery": [
       "/images/products/the-ek-lavya-leather-laptop-sleeve/the-ek-lavya-leather-laptop-sleeve-01.png",
       "/images/products/the-ek-lavya-leather-laptop-sleeve/the-ek-lavya-leather-laptop-sleeve-02.png",
@@ -591,7 +591,7 @@
     "priceINR": 599900,
     "material": "Vegetable-Tanned Leather with Microfibre Lining",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "hand-held-bag"
@@ -621,7 +621,7 @@
     "priceINR": 1899900,
     "material": "Full-Grain English Bridle Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "bagpack"
@@ -633,7 +633,7 @@
     "name": "The Leather DSLR Camera Box Case",
     "shortDescription": "Rigid hard-shell leather box case with plush dividers to protect camera lenses.",
     "description": "Rigid hard-shell full-grain leather box case with padded plush velour dividers designed to protect premium camera equipment.",
-    "primaryImage": "/images/products/leather-dslr-camera-box/leather-dslr-camera-box-01.png",
+    "primaryImage": "/images/products/leather-dslr-camera-box/leather-dslr-camera-box-09.png",
     "gallery": [
       "/images/products/leather-dslr-camera-box/leather-dslr-camera-box-01.png",
       "/images/products/leather-dslr-camera-box/leather-dslr-camera-box-02.png",
@@ -650,7 +650,7 @@
     "priceINR": 1399900,
     "material": "Moulded Hard-Shell Leather with Velour Interior",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "gear-tool",
       "camera-accessories",
@@ -694,7 +694,7 @@
     "priceINR": 1649900,
     "material": "Heavy-Gauge Full-Grain Cowhide",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "bagpack"
@@ -721,7 +721,7 @@
     "priceINR": 1399900,
     "material": "Full-Grain Oiled Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "messenger-bags"
@@ -751,7 +751,7 @@
     "priceINR": 1299900,
     "material": "Supple Full-Grain Cowhide",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "luggage-weekender"
@@ -791,7 +791,7 @@
     "priceINR": 1349900,
     "material": "Full-Grain Pull-Up Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "bags-and-luggage",
       "luggage-weekender"
@@ -803,7 +803,7 @@
     "name": "The Leather Jewellery & Valet Box",
     "shortDescription": "Velvet-lined travel valet box for watches, rings, and precious heirlooms.",
     "description": "A velvet-lined travel jewellery case handcrafted from saddle leather with compartments for timepieces, rings, and cuffs.",
-    "primaryImage": "/images/products/leather-jewellery-box-accessories/leather-jewellery-box-accessories-01.png",
+    "primaryImage": "/images/products/leather-jewellery-box-accessories/leather-jewellery-box-accessories-05.png",
     "gallery": [
       "/images/products/leather-jewellery-box-accessories/leather-jewellery-box-accessories-01.png",
       "/images/products/leather-jewellery-box-accessories/leather-jewellery-box-accessories-02.png",
@@ -816,7 +816,7 @@
     "priceINR": 899900,
     "material": "Saddle Leather with Micro-Suede Lining",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "wallets",
       "travel-accessories"
@@ -900,7 +900,7 @@
     "priceINR": 599900,
     "material": "Coal Black Leather with Grey Suede Cushions",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "wallets",
       "travel-accessories"
@@ -932,7 +932,7 @@
     "priceINR": 599900,
     "material": "Full-Grain Leather with Plush Cushioning",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "wallets",
       "travel-accessories"
@@ -964,7 +964,7 @@
     "priceINR": 599900,
     "material": "Walnut Full-Grain Pull-Up Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "wallets",
       "travel-accessories"
@@ -1005,7 +1005,7 @@
     "name": "The Leather 3-Ring Binder & Portfolio",
     "shortDescription": "Executive leather 3-ring binder portfolio with pen loop and document organizer.",
     "description": "An executive leather ring-binder portfolio with pen loop, document sleeve, and refillable loose-leaf pages.",
-    "primaryImage": "/images/products/scraped/the-leather-3-ring-binder-with-pencil/the-leather-3-ring-binder-with-pencil-01.png",
+    "primaryImage": "/images/products/the-leather-3-ring-binder-with-pencil/the-leather-3-ring-binder-with-pencil-01.png",
     "gallery": [
       "/images/products/scraped/the-leather-3-ring-binder-with-pencil/the-leather-3-ring-binder-with-pencil-01.png",
       "/images/products/scraped/the-leather-3-ring-binder-with-pencil/the-leather-3-ring-binder-with-pencil-02.png",
@@ -1022,7 +1022,7 @@
     "priceINR": 799900,
     "material": "Heavy Bridle Leather with Polished Steel 3-Ring Mechanism",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "gear-tool",
       "lifestyle-and-travel",
@@ -1072,7 +1072,7 @@
     "priceINR": 249900,
     "material": "Moulded Vegetable-Tanned Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "wallets",
       "unisex-wallet"
@@ -1084,7 +1084,7 @@
     "name": "The Artisan Leather Bifold Wallet",
     "shortDescription": "Minimalist bifold wallet hand-stitched with waxed thread and beeswax finish.",
     "description": "Minimalist full-grain bifold wallet hand-stitched with waxed linen thread and burnished with natural beeswax.",
-    "primaryImage": "/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-01.png",
+    "primaryImage": "/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-05.png",
     "gallery": [
       "/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-01.png",
       "/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-02.png",
@@ -1128,7 +1128,7 @@
     "priceINR": 329900,
     "material": "Full-Grain Artisan Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "wallets",
       "unisex-wallet"
@@ -1155,7 +1155,7 @@
     "priceINR": 349900,
     "material": "Vintage Vegetable-Tanned Cowhide",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "wallets",
       "unisex-wallet"
@@ -1167,7 +1167,7 @@
     "name": "The Ultra-Slim Leather Card Holder",
     "shortDescription": "Ultra-slim pocket card holder with 4 card slots and center cash pocket.",
     "description": "Barely-there pocket card holder featuring 4 external card slots and central folded bill compartment.",
-    "primaryImage": "/images/products/the-ultra-slim-leather-card-holder/the-ultra-slim-leather-card-holder-01.png",
+    "primaryImage": "/images/products/the-ultra-slim-leather-card-holder/the-ultra-slim-leather-card-holder-04.png",
     "gallery": [
       "/images/products/the-ultra-slim-leather-card-holder/the-ultra-slim-leather-card-holder-01.png",
       "/images/products/the-ultra-slim-leather-card-holder/the-ultra-slim-leather-card-holder-02.png",
@@ -1189,7 +1189,7 @@
     "priceINR": 199900,
     "material": "Full-Grain Top-Layer Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "wallets",
       "unisex-wallet"
@@ -1261,7 +1261,7 @@
     "priceINR": 299900,
     "material": "Solid Brass & Hand-Stitched Leather",
     "personalisable": true,
-    "featured": false,
+    "featured": true,
     "collections": [
       "aeiou",
       "joint-case-tan"
@@ -1364,7 +1364,7 @@
     "name": "The Ashwathama Leather Briefcase",
     "shortDescription": "Flagship architectural leather briefcase with dual gussets and brass keylock.",
     "description": "Our flagship architectural leather briefcase featuring dual gussets, keylock closure, and precision laptop compartment.",
-    "primaryImage": "/images/products/the-ashwathama-briefcase/the-ashwathama-briefcase-01.png",
+    "primaryImage": "/images/products/the-ashwathama-briefcase/the-ashwathama-briefcase-03.png",
     "gallery": [
       "/images/products/the-ashwathama-briefcase/the-ashwathama-briefcase-01.png",
       "/images/products/the-ashwathama-briefcase/the-ashwathama-briefcase-02.png",
