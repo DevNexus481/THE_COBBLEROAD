@@ -151,7 +151,7 @@
     "priceINR": 1549900,
     "material": "Full-Grain Tan Saddle Leather",
     "personalisable": true,
-    "featured": true,
+    "featured": false,
     "collections": [
       "bags-and-luggage",
       "bagpack"

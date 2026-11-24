@@ -364,7 +364,6 @@ export function ProductGridCard({
         <Link
           href={`/products/${slug}`}
           className="product-card__name"
-          style={{ textDecoration: 'none', display: 'block' }}
         >
           {name}
         </Link>
@@ -373,16 +372,8 @@ export function ProductGridCard({
           <p className="product-card__desc">{shortDescription}</p>
         )}
 
-        {/* Price & Monogram tag */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '0.5rem',
-            marginTop: '0.25rem',
-          }}
-        >
+        {/* Price & Monogram tag — Clean Centered Stack */}
+        <div className="product-card__meta">
           {displayPrice ? (
             <span className="product-card__price">
               {formatAmount(displayPrice.amount_minor, displayPrice.currency)}
@@ -397,19 +388,8 @@ export function ProductGridCard({
           )}
 
           {personalisable && (
-            <span
-              style={{
-                fontSize: '0.625rem',
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
-                color: 'var(--colour-cognac)',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-              }}
-            >
-              <Sparkles size={11} /> Monogrammable
+            <span className="product-card__monogram-badge">
+              <Sparkles size={11} strokeWidth={1.75} /> Monogrammable
             </span>
           )}
         </div>
