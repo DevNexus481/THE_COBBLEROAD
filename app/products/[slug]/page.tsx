@@ -123,7 +123,63 @@ export default async function ProductPage({ params }: ProductPageProps) {
                       })()
                     : {}),
                 }
-              : null
+              : (() => {
+                  const catalogueProduct = PRODUCT_BY_SLUG[slug]
+                  if (catalogueProduct) {
+                    return {
+                      id: slug,
+                      slug: slug,
+                      name: catalogueProduct.name,
+                      short_description: catalogueProduct.shortDescription,
+                      description: catalogueProduct.description,
+                      seo_title: `${catalogueProduct.name} — THE COBBLEROAD`,
+                      seo_description: catalogueProduct.shortDescription,
+                      status: 'published' as const,
+                      is_featured: catalogueProduct.featured,
+                      is_demo: false,
+                      personalisation: catalogueProduct.personalisable ? {
+                        enabled: true,
+                        label: 'Complimentary Monogramming',
+                        max_chars: 3,
+                        allowed_pattern: '^[A-Z0-9]{1,3}$',
+                        styles: ['blind', 'gold', 'silver'],
+                        placement: {
+                          x_percent: 50,
+                          y_percent: 68,
+                          scale: 1.0,
+                          rotation_deg: 0,
+                          max_width_percent: 55,
+                        },
+                      } : null,
+                      images: catalogueProduct.gallery.map((url, i) => ({
+                        id: `real-${slug}-${i}`,
+                        product_id: slug,
+                        variant_id: null,
+                        url,
+                        alt: `${catalogueProduct.name} — View ${i + 1}`,
+                        sort_order: i + 1,
+                        is_primary: i === 0,
+                        status: 'approved' as const,
+                        created_at: new Date().toISOString(),
+                      })),
+                      variants: catalogueProduct.variants.map((v, idx) => ({
+                        id: `${slug}-v${idx + 1}`,
+                        product_id: slug,
+                        colour: v.colour,
+                        colour_hex: v.colourHex,
+                        sku: v.sku,
+                        stock_quantity: 10,
+                        prices: [{
+                          id: `price-${slug}-${idx}`,
+                          currency: 'INR' as const,
+                          amount_minor: catalogueProduct.priceINR,
+                        }],
+                        images: [],
+                      })),
+                    } as any
+                  }
+                  return null
+                })()
           }
           demoData={
             demoData
