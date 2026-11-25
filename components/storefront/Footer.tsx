@@ -49,7 +49,7 @@ const SHOP_LINKS = [
 ]
 
 const BRAND_LINKS = [
-  { href: '/our-story', label: 'Our Story' },
+  { href: '/about-us', label: 'About Us' },
   { href: '/leather-care', label: 'Leather Care' },
   { href: '/personalisation', label: 'Personalisation' },
   { href: '/contact', label: 'Contact Us' },
