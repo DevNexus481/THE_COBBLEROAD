@@ -190,39 +190,37 @@ export default async function HomePage() {
       </section>
 
       {/* ===== FEATURED PRODUCTS / THE ESSENTIALS ===== */}
-      <ScrollReveal yOffset={28}>
-        <section className="essentials-section" aria-labelledby="essentials-heading-top">
-          {/* Header row */}
-          <div className="essentials-header">
-            <div>
-              <span className="essentials-label">Featured Products</span>
-              <h2 className="essentials-title" id="essentials-heading-top">The Essentials</h2>
-              <p className="essentials-subtitle">Objects made to stay.</p>
-            </div>
-            <Link href="/shop" className="btn btn-secondary btn-sm">
-              View All <ArrowRight size={13} />
-            </Link>
+      <section className="essentials-section" aria-labelledby="essentials-heading-top">
+        {/* Header row */}
+        <div className="essentials-header">
+          <div>
+            <span className="essentials-label">Featured Products</span>
+            <h2 className="essentials-title" id="essentials-heading-top">The Essentials</h2>
+            <p className="essentials-subtitle">Objects made to stay.</p>
           </div>
+          <Link href="/shop" className="btn btn-secondary btn-sm">
+            View All <ArrowRight size={13} />
+          </Link>
+        </div>
 
-          {/* Full-width product grid */}
-          <div className="essentials-grid">
-            {featuredItems.map((product) => (
-              <ProductGridCard
-                key={product.slug}
-                id={product.id}
-                slug={product.slug}
-                name={product.name}
-                shortDescription={product.desc}
-                isFeatured={product.isNew}
-                isDemo={product.isDemo}
-                personalisable={product.personalisable}
-                primaryImage={product.primaryImage}
-                variants={product.variants}
-              />
-            ))}
-          </div>
-        </section>
-      </ScrollReveal>
+        {/* Full-width product grid */}
+        <div className="essentials-grid">
+          {featuredItems.map((product) => (
+            <ProductGridCard
+              key={product.slug}
+              id={product.id}
+              slug={product.slug}
+              name={product.name}
+              shortDescription={product.desc}
+              isFeatured={product.isNew}
+              isDemo={product.isDemo}
+              personalisable={product.personalisable}
+              primaryImage={product.primaryImage}
+              variants={product.variants}
+            />
+          ))}
+        </div>
+      </section>
 
       {/* ===== CRAFT DARK SECTION ===== */}
       <ScrollReveal yOffset={32}>

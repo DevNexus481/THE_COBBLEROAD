@@ -1757,20 +1757,18 @@ button {
 
 /* Hard-Graft style card overrides inside essentials grid */
 .essentials-grid .product-card__image-wrap {
+  position: relative;
   aspect-ratio: 1 / 1;
   width: 100%;
-  min-height: 360px;
   background-color: transparent;
   border-bottom: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   padding: 0;
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 992px) {
   .essentials-grid .product-card__image-wrap {
-    min-height: 400px;
+    min-height: 340px;
   }
 }
 

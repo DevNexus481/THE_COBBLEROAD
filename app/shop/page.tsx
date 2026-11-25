@@ -85,8 +85,14 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   // Filter demo fallback if active
   let filteredDemo = DEMO_PRODUCTS
   if (isAeiou) {
-    // AEIOU section: nocturnal artifacts showcase message
-    filteredDemo = []
+    const aeiouMatches = DEMO_PRODUCTS.filter((p) =>
+      p.slug.includes('handroll') ||
+      p.slug.includes('tobacco') ||
+      p.slug.includes('tube') ||
+      p.slug.includes('joint') ||
+      (p.collections && p.collections.some((c) => c.toLowerCase().includes('aeiou') || c.toLowerCase().includes('holster')))
+    )
+    filteredDemo = aeiouMatches.length > 0 ? aeiouMatches : DEMO_PRODUCTS.slice(0, 4)
   } else if (categoryFilter || collectionFilter) {
     const targetFilter = (categoryFilter || collectionFilter).toLowerCase()
     const kws = activeKeywords.map((k) => k.toLowerCase())
