@@ -104,7 +104,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h4 style={{ fontSize: '0.875rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>Studio & Workshop</h4>
-                  <p style={{ fontSize: '0.9375rem', color: 'var(--colour-charcoal)', opacity: 0.85 }}>THE COBBLEROAD Leatherworks, 42 Civil Lines, Kanpur, UP, India</p>
+                  <p style={{ fontSize: '0.9375rem', color: 'var(--colour-charcoal)', opacity: 0.85 }}>THE COBBLEROAD, Promenade Building, Golden-I Techzone 4, Greater Noida, UP 201306</p>
                   <p style={{ fontSize: '0.8125rem', opacity: 0.6 }}>Flagship showroom appointments available upon request.</p>
                 </div>
               </div>

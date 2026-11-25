@@ -118,7 +118,7 @@ export default function AboutUsPage() {
                 <strong>Founded:</strong> 2014
               </div>
               <div>
-                <strong>Base:</strong> New Delhi, India
+                <strong>Base:</strong> Golden-I, Greater Noida, UP
               </div>
               <div>
                 <strong>Status:</strong> 100% Self-Funded
@@ -398,11 +398,11 @@ export default function AboutUsPage() {
               Where Is THE COBBLEROAD Located?
             </h3>
             <p style={{ fontSize: '0.875rem', lineHeight: 1.7, opacity: 0.85, marginBottom: '1.5rem' }}>
-              Our company is located in <strong>New Delhi, INDIA</strong>. Our dedicated workshop team of more than 15 artisans and specialists works every day to ensure that you receive heirloom-quality goods that will serve you faithfully for your entire life.
+              Our company is located at <strong>Golden-I Techzone 4, Greater Noida, UP 201306</strong>. Our dedicated workshop team of more than 15 artisans and specialists works every day to ensure that you receive heirloom-quality goods that will serve you faithfully for your entire life.
             </p>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8125rem', opacity: 0.75 }}>
               <MapPin size={15} style={{ color: 'var(--colour-cognac-light)' }} />
-              <span>Headquartered in New Delhi, India</span>
+              <span>Headquartered at Golden-I Techzone 4, Greater Noida, UP 201306</span>
             </div>
           </div>
         </div>

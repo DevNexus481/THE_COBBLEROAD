@@ -90,7 +90,7 @@ export default function TermsPolicyPage() {
               6. Governing Law & Jurisdiction
             </h2>
             <p>
-              These Terms shall be interpreted and governed by the laws of India. Any legal dispute or claim arising in connection with these terms shall be subject to the exclusive jurisdiction of the competent courts of Kanpur and Mumbai, India.
+              These Terms shall be interpreted and governed by the laws of India. Any legal dispute or claim arising in connection with these terms shall be subject to the exclusive jurisdiction of the competent courts of Greater Noida / Gautam Buddha Nagar, UP, India.
             </p>
           </div>
         </div>

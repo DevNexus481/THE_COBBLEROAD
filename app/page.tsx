@@ -101,19 +101,7 @@ export default async function HomePage() {
         <AmbientHeroSpotlight />
 
         {/* Content */}
-        <div className="container-site hero__content" style={{ paddingTop: '3rem', paddingBottom: '5.5rem', zIndex: 2 }}>
-          {/* Signature Brand Seal & Heritage Mark */}
-          <div className="hero__brand-seal">
-            <Image
-              src="/images/brand/cobbleroad-hero-seal-white.png"
-              alt="THE COBBLEROAD — Since २०१३ • New Delhi"
-              width={200}
-              height={98}
-              priority
-              quality={95}
-            />
-          </div>
-
+        <div className="container-site hero__content" style={{ paddingTop: '3.5rem', paddingBottom: '5.5rem', zIndex: 2 }}>
           <span className="hero__eyebrow">Leather Since Ages.</span>
 
           <h1 className="hero__title">

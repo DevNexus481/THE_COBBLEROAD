@@ -91,6 +91,9 @@ export function Footer() {
             <p className="footer__tagline">
               Genuine leather bags and accessories, crafted for those who carry with intention.
             </p>
+            <p style={{ fontSize: '0.8125rem', color: 'rgba(247,244,238,0.5)', marginTop: '0.625rem', lineHeight: 1.6 }}>
+              Golden-I Techzone 4, Greater Noida, UP 201306
+            </p>
             {/* Social */}
             <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
               <a
@@ -245,7 +248,7 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="footer__bottom">
           <span>
-            &copy; {year} THE COBBLEROAD. All rights reserved.
+            &copy; {year} THE COBBLEROAD. All rights reserved. &bull; Golden-I Techzone 4, Greater Noida, UP 201306
           </span>
           <span style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
             <span>India &amp; International</span>
