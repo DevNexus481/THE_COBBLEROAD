@@ -1142,6 +1142,16 @@ button {
   width: 100%;
 }
 
+.hero__seal {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.hero__seal:hover {
+  transform: translateY(-2px);
+}
+
 .hero__eyebrow {
   font-size: 0.625rem;
   letter-spacing: 0.22em;

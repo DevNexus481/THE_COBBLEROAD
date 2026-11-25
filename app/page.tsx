@@ -102,6 +102,24 @@ export default async function HomePage() {
 
         {/* Content */}
         <div className="container-site hero__content" style={{ paddingTop: '3.5rem', paddingBottom: '5.5rem', zIndex: 2 }}>
+          {/* Brand Atelier Insignia Seal */}
+          <div className="hero__seal" style={{ marginBottom: '1.25rem', display: 'inline-block' }}>
+            <Image
+              src="/images/brand/cobbleroad-hero-seal-white.png"
+              alt="THE COBBLEROAD — Since २०१३ — New Delhi"
+              width={150}
+              height={73}
+              priority
+              style={{
+                width: 'auto',
+                height: '58px',
+                objectFit: 'contain',
+                opacity: 0.95,
+                filter: 'drop-shadow(0 2px 12px rgba(0, 0, 0, 0.5))',
+              }}
+            />
+          </div>
+
           <span className="hero__eyebrow">Leather Since Ages.</span>
 
           <h1 className="hero__title">
