@@ -1142,14 +1142,30 @@ button {
   width: 100%;
 }
 
-.hero__seal {
+.hero__brand-seal {
   display: inline-block;
-  margin-bottom: 1.25rem;
-  transition: transform 0.3s ease, opacity 0.3s ease;
+  margin-bottom: 1.5rem;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
 }
 
-.hero__seal:hover {
+.hero__brand-seal:hover {
   transform: translateY(-2px);
+  opacity: 1;
+}
+
+.hero__brand-seal img {
+  width: auto;
+  height: 60px;
+  max-width: 175px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.6));
+}
+
+@media (min-width: 768px) {
+  .hero__brand-seal img {
+    height: 74px;
+    max-width: 200px;
+  }
 }
 
 .hero__eyebrow {
@@ -1751,6 +1767,7 @@ button {
 }
 
 @media (min-width: 640px) {
+
   .essentials-header,
   .essentials-grid {
     padding-left: 2.5rem;
@@ -1764,6 +1781,7 @@ button {
 }
 
 @media (min-width: 900px) {
+
   .essentials-header,
   .essentials-grid {
     padding-left: 3rem;
@@ -1777,6 +1795,7 @@ button {
 }
 
 @media (min-width: 1200px) {
+
   .essentials-header,
   .essentials-grid {
     padding-left: 3.5rem;

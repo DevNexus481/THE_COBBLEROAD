@@ -101,22 +101,16 @@ export default async function HomePage() {
         <AmbientHeroSpotlight />
 
         {/* Content */}
-        <div className="container-site hero__content" style={{ paddingTop: '3.5rem', paddingBottom: '5.5rem', zIndex: 2 }}>
-          {/* Brand Atelier Insignia Seal */}
-          <div className="hero__seal" style={{ marginBottom: '1.25rem', display: 'inline-block' }}>
+        <div className="container-site hero__content" style={{ paddingTop: '3rem', paddingBottom: '5.5rem', zIndex: 2 }}>
+          {/* Signature Brand Seal & Heritage Mark */}
+          <div className="hero__brand-seal">
             <Image
               src="/images/brand/cobbleroad-hero-seal-white.png"
-              alt="THE COBBLEROAD — Since २०१३ — New Delhi"
-              width={150}
-              height={73}
+              alt="THE COBBLEROAD — Since २०१३ • New Delhi"
+              width={200}
+              height={98}
               priority
-              style={{
-                width: 'auto',
-                height: '58px',
-                objectFit: 'contain',
-                opacity: 0.95,
-                filter: 'drop-shadow(0 2px 12px rgba(0, 0, 0, 0.5))',
-              }}
+              quality={95}
             />
           </div>
 
