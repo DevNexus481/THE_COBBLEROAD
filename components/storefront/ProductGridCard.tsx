@@ -172,10 +172,11 @@ export function ProductGridCard({
                 src={mainImgUrl}
                 alt={primaryImage?.alt ?? `${name} in ${activeVariant?.colour || 'Leather'}`}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 style={{
                   objectFit: 'contain',
                   objectPosition: 'center',
+                  padding: '0.25rem',
                   opacity: hoverImgUrl && isHovered ? 0 : 1,
                   transition:
                     'opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -189,10 +190,11 @@ export function ProductGridCard({
                   src={hoverImgUrl}
                   alt={`${name} alternate detail`}
                   fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   style={{
                     objectFit: 'contain',
                     objectPosition: 'center',
+                    padding: '0.25rem',
                     opacity: isHovered ? 1 : 0,
                     transition:
                       'opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)',

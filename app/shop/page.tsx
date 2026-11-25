@@ -85,14 +85,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   // Filter demo fallback if active
   let filteredDemo = DEMO_PRODUCTS
   if (isAeiou) {
-    const aeiouMatches = DEMO_PRODUCTS.filter((p) =>
-      p.slug.includes('handroll') ||
-      p.slug.includes('tobacco') ||
-      p.slug.includes('tube') ||
-      p.slug.includes('joint') ||
-      (p.collections && p.collections.some((c) => c.toLowerCase().includes('aeiou') || c.toLowerCase().includes('holster')))
-    )
-    filteredDemo = aeiouMatches.length > 0 ? aeiouMatches : DEMO_PRODUCTS.slice(0, 4)
+    // AEIOU section: nocturnal artifacts showcase message
+    filteredDemo = []
   } else if (categoryFilter || collectionFilter) {
     const targetFilter = (categoryFilter || collectionFilter).toLowerCase()
     const kws = activeKeywords.map((k) => k.toLowerCase())
@@ -154,7 +148,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       {isAeiou ? (
         <div className="aeiou-hero-banner">
           <div className="aeiou-hero-banner__bg" />
-          
+
           {/* Devil's Trap Occult Pentagram Watermark SVG */}
           <svg
             className="aeiou-hero-sigil-watermark"
@@ -169,18 +163,18 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             <circle cx="100" cy="100" r="95" strokeDasharray="3 3" />
             <circle cx="100" cy="100" r="88" />
             <circle cx="100" cy="100" r="80" strokeWidth="0.8" />
-            
+
             {/* 5-pointed Devil's Trap Pentagram */}
             <polygon
               points="100,20 148,168 22,76 178,76 52,168"
               strokeWidth="1.5"
               strokeLinejoin="round"
             />
-            
+
             {/* Inner warding circle */}
             <circle cx="100" cy="100" r="32" strokeWidth="1" />
             <circle cx="100" cy="100" r="6" fill="currentColor" opacity="0.6" />
-            
+
             {/* Cardinal sigil glyph marks */}
             <path d="M100 8 L100 16 M100 184 L100 192 M8 100 L16 100 M184 100 L192 100" strokeWidth="1.5" />
             <path d="M35 35 L42 42 M158 158 L165 165 M165 35 L158 42 M35 165 L42 158" strokeWidth="1.2" />

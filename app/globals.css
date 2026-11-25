@@ -1677,14 +1677,15 @@ button {
 /* ===== ESSENTIALS / FEATURED PRODUCTS ===== */
 .essentials-section {
   background-color: var(--colour-paper);
-  padding: 5rem 0 6.5rem;
+  padding: 4.5rem 0 6rem;
   scroll-margin-top: 5rem;
 }
 
 .essentials-header {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 0 1.5rem 2.5rem;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 2rem 2.25rem;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -1721,9 +1722,11 @@ button {
 }
 
 .essentials-grid {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
   display: grid;
   grid-template-columns: repeat(1, 1fr);
   gap: 3.5rem 2rem;
@@ -1734,6 +1737,7 @@ button {
     padding-left: 2.5rem;
     padding-right: 2.5rem;
   }
+
   .essentials-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 4rem 2.5rem;
@@ -1744,31 +1748,34 @@ button {
 
 @media (min-width: 992px) {
   .essentials-header {
-    padding-left: 3.5rem;
-    padding-right: 3.5rem;
+    padding-left: 3rem;
+    padding-right: 3rem;
   }
+
   .essentials-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4.5rem 3rem;
-    padding-left: 3.5rem;
-    padding-right: 3.5rem;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 4.5rem 3.5rem;
+    padding-left: 3rem;
+    padding-right: 3rem;
   }
 }
 
 /* Hard-Graft style card overrides inside essentials grid */
 .essentials-grid .product-card__image-wrap {
-  position: relative;
   aspect-ratio: 1 / 1;
   width: 100%;
+  min-height: 350px;
   background-color: transparent;
   border-bottom: none;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
 }
 
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
   .essentials-grid .product-card__image-wrap {
-    min-height: 340px;
+    min-height: 380px;
   }
 }
 

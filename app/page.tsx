@@ -41,8 +41,8 @@ const TRUST_ITEMS = [
 ]
 
 export default async function HomePage() {
-  const { products: liveProducts } = await getPublishedProducts({ limit: 5 })
-  const hasLive = liveProducts && liveProducts.length > 0
+  const { products: liveProducts } = await getPublishedProducts({ limit: 24 })
+  const hasLive = liveProducts && liveProducts.length >= 18
 
   const featuredItems = hasLive
     ? liveProducts.map((p) => ({
@@ -74,6 +74,11 @@ export default async function HomePage() {
         prices: [{ id: `price-${i}-${vi}`, currency: 'INR' as const, amount_minor: p.priceINR }],
       })),
     }))
+
+  // 3 rows before craft section (3 cols x 3 rows = 9 products)
+  const firstNine = featuredItems.slice(0, 9)
+  // 3 rows after craft section (3 cols x 3 rows = 9 products)
+  const nextNine = featuredItems.slice(9, 18)
 
   return (
     <>
@@ -189,38 +194,40 @@ export default async function HomePage() {
         />
       </section>
 
-      {/* ===== FEATURED PRODUCTS / THE ESSENTIALS ===== */}
-      <section className="essentials-section" aria-labelledby="essentials-heading-top">
-        {/* Header row */}
-        <div className="essentials-header">
-          <div>
-            <span className="essentials-label">Featured Products</span>
-            <h2 className="essentials-title" id="essentials-heading-top">The Essentials</h2>
-            <p className="essentials-subtitle">Objects made to stay.</p>
+      {/* ===== FEATURED PRODUCTS / THE ESSENTIALS (ROW 1, 2, 3 — 9 PRODUCTS BEFORE STORY) ===== */}
+      <ScrollReveal yOffset={28}>
+        <section className="essentials-section" aria-labelledby="essentials-heading-top">
+          {/* Header row */}
+          <div className="essentials-header">
+            <div>
+              <span className="essentials-label">Featured Products</span>
+              <h2 className="essentials-title" id="essentials-heading-top">The Essentials</h2>
+              <p className="essentials-subtitle">Objects made to stay.</p>
+            </div>
+            <Link href="/shop" className="btn btn-secondary btn-sm">
+              View All <ArrowRight size={13} />
+            </Link>
           </div>
-          <Link href="/shop" className="btn btn-secondary btn-sm">
-            View All <ArrowRight size={13} />
-          </Link>
-        </div>
 
-        {/* Full-width product grid */}
-        <div className="essentials-grid">
-          {featuredItems.map((product) => (
-            <ProductGridCard
-              key={product.slug}
-              id={product.id}
-              slug={product.slug}
-              name={product.name}
-              shortDescription={product.desc}
-              isFeatured={product.isNew}
-              isDemo={product.isDemo}
-              personalisable={product.personalisable}
-              primaryImage={product.primaryImage}
-              variants={product.variants}
-            />
-          ))}
-        </div>
-      </section>
+          {/* Centered 3x3 product grid */}
+          <div className="essentials-grid">
+            {firstNine.map((product) => (
+              <ProductGridCard
+                key={product.slug}
+                id={product.id}
+                slug={product.slug}
+                name={product.name}
+                shortDescription={product.desc}
+                isFeatured={product.isNew}
+                isDemo={product.isDemo}
+                personalisable={product.personalisable}
+                primaryImage={product.primaryImage}
+                variants={product.variants}
+              />
+            ))}
+          </div>
+        </section>
+      </ScrollReveal>
 
       {/* ===== CRAFT DARK SECTION ===== */}
       <ScrollReveal yOffset={32}>
@@ -280,6 +287,41 @@ export default async function HomePage() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+      </ScrollReveal>
+
+      {/* ===== CURATED ARCHIVE (ROW 4, 5, 6 — 9 PRODUCTS AFTER STORY) ===== */}
+      <ScrollReveal yOffset={28}>
+        <section className="essentials-section" aria-labelledby="curated-heading">
+          {/* Header row */}
+          <div className="essentials-header">
+            <div>
+              <span className="essentials-label">Crafted to Last</span>
+              <h2 className="essentials-title" id="curated-heading">The Collection</h2>
+              <p className="essentials-subtitle">Bespoke silhouettes, designed for movement.</p>
+            </div>
+            <Link href="/shop" className="btn btn-secondary btn-sm">
+              View All <ArrowRight size={13} />
+            </Link>
+          </div>
+
+          {/* Centered 3x3 product grid */}
+          <div className="essentials-grid">
+            {nextNine.map((product) => (
+              <ProductGridCard
+                key={product.slug}
+                id={product.id}
+                slug={product.slug}
+                name={product.name}
+                shortDescription={product.desc}
+                isFeatured={product.isNew}
+                isDemo={product.isDemo}
+                personalisable={product.personalisable}
+                primaryImage={product.primaryImage}
+                variants={product.variants}
+              />
+            ))}
           </div>
         </section>
       </ScrollReveal>
