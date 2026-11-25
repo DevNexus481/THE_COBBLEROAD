@@ -1430,6 +1430,7 @@ button {
   }
 }
 
+.craft-dark__image-half video,
 .craft-dark__image-half img {
   position: absolute;
   inset: 0;

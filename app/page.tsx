@@ -232,16 +232,28 @@ export default async function HomePage() {
       {/* ===== CRAFT DARK SECTION ===== */}
       <ScrollReveal yOffset={32}>
         <section className="craft-dark" aria-labelledby="craft-heading">
-          {/* Left: artisan image */}
+          {/* Left: artisan stitching video */}
           <div className="craft-dark__image-half">
-            <Image
-              src="/images/lifestyle/lifestyle-desk.jpg"
-              alt="Artisan crafting leather goods by hand"
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              style={{ objectFit: 'cover' }}
-              quality={88}
-            />
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              poster="/images/lifestyle/lifestyle-desk.jpg"
+              aria-label="Artisan hand-stitching a genuine leather bag"
+            >
+              <source src="/videos/leather-craft-stitch.webm" type="video/webm" />
+              {/* Fallback image */}
+              <Image
+                src="/images/lifestyle/lifestyle-desk.jpg"
+                alt="Artisan crafting leather goods by hand"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                style={{ objectFit: 'cover' }}
+                quality={88}
+              />
+            </video>
             <div className="craft-dark__play-btn">
               <span className="craft-dark__play-icon" aria-hidden="true">
                 <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor">
