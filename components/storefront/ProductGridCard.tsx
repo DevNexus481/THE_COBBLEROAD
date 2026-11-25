@@ -153,13 +153,13 @@ export function ProductGridCard({
       className="product-card group"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      style={{ position: 'relative' }}
+      style={{ position: 'relative', width: '100%', minWidth: 0 }}
     >
       {/* 1. Image wrap with clickable link to detail page */}
       <Link
         href={`/products/${slug}`}
         aria-label={`View details for ${name}`}
-        style={{ display: 'block' }}
+        style={{ display: 'block', width: '100%' }}
       >
         <div
           className="product-card__image-wrap"

@@ -1679,13 +1679,23 @@ button {
   background-color: var(--colour-paper);
   padding: 4.5rem 0 6rem;
   scroll-margin-top: 5rem;
+  width: 100%;
+  overflow-x: clip;
+}
+
+.essentials-header,
+.essentials-grid {
+  width: 100%;
+  max-width: 1180px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 2rem;
+  padding-right: 2rem;
+  box-sizing: border-box;
 }
 
 .essentials-header {
-  max-width: 1180px;
-  margin-left: auto;
-  margin-right: auto;
-  padding: 0 2rem 2.25rem;
+  padding-bottom: 2.25rem;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -1722,61 +1732,76 @@ button {
 }
 
 .essentials-grid {
-  max-width: 1180px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 2rem;
-  padding-right: 2rem;
   display: grid;
-  grid-template-columns: repeat(1, 1fr);
+  grid-template-columns: repeat(1, minmax(0, 1fr));
   gap: 3.5rem 2rem;
+  justify-content: center;
+  align-items: start;
 }
 
 @media (min-width: 640px) {
-  .essentials-header {
+  .essentials-header,
+  .essentials-grid {
     padding-left: 2.5rem;
     padding-right: 2.5rem;
   }
 
   .essentials-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4rem 2.5rem;
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
   }
 }
 
-@media (min-width: 992px) {
-  .essentials-header {
+@media (min-width: 900px) {
+  .essentials-header,
+  .essentials-grid {
     padding-left: 3rem;
     padding-right: 3rem;
   }
 
   .essentials-grid {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 4.5rem 3.5rem;
-    padding-left: 3rem;
-    padding-right: 3rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4rem 2.5rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .essentials-header,
+  .essentials-grid {
+    padding-left: 3.5rem;
+    padding-right: 3.5rem;
+  }
+
+  .essentials-grid {
+    gap: 4.5rem 3rem;
   }
 }
 
 /* Hard-Graft style card overrides inside essentials grid */
+.essentials-grid .product-card {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+}
+
 .essentials-grid .product-card__image-wrap {
   aspect-ratio: 1 / 1;
   width: 100%;
-  min-height: 350px;
+  height: auto;
+  max-width: 380px;
   background-color: transparent;
   border-bottom: none;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-}
-
-@media (min-width: 1200px) {
-  .essentials-grid .product-card__image-wrap {
-    min-height: 380px;
-  }
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
 }
 
 .essentials-grid .product-card__image-wrap img {
@@ -1796,6 +1821,8 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
+  min-width: 0;
 }
 
 .essentials-grid .product-card__name {
@@ -1810,6 +1837,10 @@ button {
   transition: opacity 0.2s ease;
   display: block;
   text-decoration: none;
+  width: 100%;
+  max-width: 100%;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .essentials-grid .product-card__name:hover {
@@ -1826,6 +1857,7 @@ button {
   align-items: center;
   gap: 0.3rem;
   margin-top: 0.1rem;
+  width: 100%;
 }
 
 .essentials-grid .product-card__price {
