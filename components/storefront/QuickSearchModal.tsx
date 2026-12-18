@@ -23,10 +23,10 @@ const SEARCH_SUGGESTIONS = [
 ]
 
 const FEATURED_ITEMS = [
-  { slug: 'unfold-laptop-bag', name: '2 Unfold Laptop Bag Heritage', category: 'Work Bags', price: '₹14,999', image: '/images/products/real/unfold-laptop-bag/unfold-laptop-bag-01.png' },
-  { slug: 'metropolitan-backpack', name: 'Metropolitan Backpack', category: 'Everyday Bags', price: '₹11,999', image: '/images/products/real/metropolitan-backpack/metropolitan-backpack-01.png' },
-  { slug: 'weekender-duffle', name: 'Weekender Duffle Bag', category: 'Travel Essentials', price: '₹16,999', image: '/images/products/real/weekender-duffle/weekender-duffle-11.png' },
-  { slug: 'atlanta-laptop-sleeve', name: 'Atlanta Laptop Sleeve', category: 'Work Bags', price: '₹5,999', image: '/images/products/real/atlanta-laptop-sleeve/atlanta-laptop-sleeve-01.png' },
+  { slug: '2pack-laptop-bag-convertible', name: '2Pack Convertible Laptop Bag', category: 'Work Bags', price: '₹15,999', image: '/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-cover.png' },
+  { slug: 'the-wanderer-backpack-leather-coal', name: 'The Wanderer Backpack Leather Coal', category: 'Everyday Bags', price: '₹15,999', image: '/images/products/the-wanderer-backpack-leather-coal/the-wanderer-backpack-leather-coal-01.png' },
+  { slug: 'the-cobbleroad-leather-duffle-bag', name: 'The Cobbleroad Heritage Duffle Bag', category: 'Travel Essentials', price: '₹18,499', image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-01.png' },
+  { slug: 'the-ek-lavya-leather-laptop-sleeve', name: 'The Ek-Lavya Leather Laptop Sleeve', category: 'Work Bags', price: '₹5,999', image: '/images/products/the-ek-lavya-leather-laptop-sleeve/the-ek-lavya-leather-laptop-sleeve-03.png' },
 ]
 
 export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {

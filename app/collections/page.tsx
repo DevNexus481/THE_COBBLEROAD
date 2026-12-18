@@ -9,30 +9,44 @@ export const metadata: Metadata = {
   description: 'Browse THE COBBLEROAD collections: Work Bags, Everyday Bags, Travel Essentials, and Small Leather Goods.',
 }
 
+const CORE_COLLECTION_SLUGS = new Set([
+  'work-bags',
+  'everyday-bags',
+  'travel-essentials',
+  'small-leather-goods',
+])
+
 const FALLBACK_COLLECTIONS = [
   {
     slug: 'work-bags',
     name: 'Work Bags',
     description: 'Structured leather for the considered professional.',
-    image: '/images/products/real/unfold-laptop-bag/unfold-laptop-bag-01.png',
+    image: '/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-cover.png',
   },
   {
     slug: 'everyday-bags',
     name: 'Everyday Bags',
     description: 'Versatile companions for daily life.',
-    image: '/images/products/real/metropolitan-backpack/metropolitan-backpack-01.png',
+    image: '/images/products/the-classic-leather-tote-bag/the-classic-leather-tote-bag-01.png',
   },
   {
     slug: 'travel-essentials',
     name: 'Travel Essentials',
     description: 'Travel with intention. Leather built for the journey.',
-    image: '/images/products/real/weekender-duffle/weekender-duffle-11.png',
+    image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-01.png',
+  },
+  {
+    slug: 'small-leather-goods',
+    name: 'Small Leather Goods',
+    description: 'Wallets, cases, sleeves, and everyday carry crafted in full-grain leather.',
+    image: '/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-05.png',
   },
 ]
 
 export default async function CollectionsPage() {
   const collections = await getCollections()
-  const displayCollections = collections.length > 0 ? collections : FALLBACK_COLLECTIONS
+  const coreCollections = collections.filter((c) => CORE_COLLECTION_SLUGS.has(c.slug))
+  const displayCollections = coreCollections.length > 0 ? coreCollections : FALLBACK_COLLECTIONS
 
   return (
     <div style={{ backgroundColor: 'var(--colour-paper)' }}>

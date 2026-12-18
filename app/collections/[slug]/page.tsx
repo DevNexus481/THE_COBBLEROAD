@@ -10,17 +10,22 @@ const COLLECTION_META: Record<string, { name: string; desc: string; image: strin
   'work-bags': {
     name: 'Work Bags',
     desc: 'Structured leather bags designed for the modern professional.',
-    image: '/images/products/real/unfold-laptop-bag/unfold-laptop-bag-01.png',
+    image: '/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-cover.png',
   },
   'everyday-bags': {
     name: 'Everyday Bags',
     desc: 'Versatile leather companions for daily life.',
-    image: '/images/products/real/metropolitan-backpack/metropolitan-backpack-01.png',
+    image: '/images/products/the-classic-leather-tote-bag/the-classic-leather-tote-bag-01.png',
   },
   'travel-essentials': {
     name: 'Travel Essentials',
     desc: 'Travel with intention. Leather built for the journey.',
-    image: '/images/products/real/weekender-duffle/weekender-duffle-11.png',
+    image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-01.png',
+  },
+  'small-leather-goods': {
+    name: 'Small Leather Goods',
+    desc: 'Wallets, cases, sleeves, and everyday carry crafted in full-grain leather.',
+    image: '/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-05.png',
   },
 }
 

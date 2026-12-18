@@ -68,12 +68,12 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     categoryNode.parent?.slug === 'aeiou' ||
     collectionFilter === 'aeiou'
 
-  // Effective search query for database lookup
-  const dbSearchQuery = query || (activeKeywords[0] ?? undefined)
+  // Effective filter lookup against synced Supabase collections & search
+  const effectiveCollection = collectionFilter || categoryFilter || undefined
 
   const { products, total, error } = await getPublishedProducts({
-    search: dbSearchQuery,
-    collectionSlug: collectionFilter || undefined,
+    search: query || undefined,
+    collectionSlug: effectiveCollection,
     sortBy,
     currency: 'INR',
     limit,
