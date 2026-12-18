@@ -79,7 +79,7 @@ export default function PersonalisationPage() {
       name: 'The Cobbleroad Heritage Duffle Bag',
       category: 'Travel Essentials',
       price: '₹18,499',
-      image: '',
+      image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-cover.png',
       desc: 'Heritage travel weekender with reinforced base and clochette tag.',
     },
     {
@@ -87,7 +87,7 @@ export default function PersonalisationPage() {
       name: 'The Classic Leather Tote Bag',
       category: 'Everyday Bags',
       price: '₹11,999',
-      image: '',
+      image: '/images/products/the-classic-leather-tote-bag/the-classic-leather-tote-bag-cover.png',
       desc: 'Generous structured tote with substantial rolled leather handles.',
     },
     {
@@ -95,7 +95,7 @@ export default function PersonalisationPage() {
       name: 'The Artisan Leather Bifold Wallet',
       category: 'Small Leather Goods',
       price: '₹3,299',
-      image: '',
+      image: '/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-cover.png',
       desc: 'Hand-stitched full-grain leather bifold for daily currency and cards.',
     },
   ]

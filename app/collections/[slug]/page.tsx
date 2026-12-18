@@ -15,17 +15,17 @@ const COLLECTION_META: Record<string, { name: string; desc: string; image: strin
   'everyday-bags': {
     name: 'Everyday Bags',
     desc: 'Versatile leather companions for daily life.',
-    image: '/images/products/the-classic-leather-tote-bag/the-classic-leather-tote-bag-01.png',
+    image: '/images/products/the-classic-leather-tote-bag/the-classic-leather-tote-bag-cover.png',
   },
   'travel-essentials': {
     name: 'Travel Essentials',
     desc: 'Travel with intention. Leather built for the journey.',
-    image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-01.png',
+    image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-cover.png',
   },
   'small-leather-goods': {
     name: 'Small Leather Goods',
     desc: 'Wallets, cases, sleeves, and everyday carry crafted in full-grain leather.',
-    image: '/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-05.png',
+    image: '/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-cover.png',
   },
 }
 

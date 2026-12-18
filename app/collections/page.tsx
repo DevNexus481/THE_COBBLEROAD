@@ -27,19 +27,19 @@ const FALLBACK_COLLECTIONS = [
     slug: 'everyday-bags',
     name: 'Everyday Bags',
     description: 'Versatile companions for daily life.',
-    image: '/images/products/the-classic-leather-tote-bag/the-classic-leather-tote-bag-01.png',
+    image: '/images/products/the-classic-leather-tote-bag/the-classic-leather-tote-bag-cover.png',
   },
   {
     slug: 'travel-essentials',
     name: 'Travel Essentials',
     description: 'Travel with intention. Leather built for the journey.',
-    image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-01.png',
+    image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-cover.png',
   },
   {
     slug: 'small-leather-goods',
     name: 'Small Leather Goods',
     description: 'Wallets, cases, sleeves, and everyday carry crafted in full-grain leather.',
-    image: '/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-05.png',
+    image: '/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-cover.png',
   },
 ]
 
