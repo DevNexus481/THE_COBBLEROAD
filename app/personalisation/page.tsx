@@ -79,7 +79,7 @@ export default function PersonalisationPage() {
       name: 'The Cobbleroad Heritage Duffle Bag',
       category: 'Travel Essentials',
       price: '₹18,499',
-      image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-01.png',
+      image: '',
       desc: 'Heritage travel weekender with reinforced base and clochette tag.',
     },
     {
@@ -87,7 +87,7 @@ export default function PersonalisationPage() {
       name: 'The Classic Leather Tote Bag',
       category: 'Everyday Bags',
       price: '₹11,999',
-      image: '/images/products/the-classic-leather-tote-bag/the-classic-leather-tote-bag-01.png',
+      image: '',
       desc: 'Generous structured tote with substantial rolled leather handles.',
     },
     {
@@ -95,7 +95,7 @@ export default function PersonalisationPage() {
       name: 'The Artisan Leather Bifold Wallet',
       category: 'Small Leather Goods',
       price: '₹3,299',
-      image: '/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-05.png',
+      image: '',
       desc: 'Hand-stitched full-grain leather bifold for daily currency and cards.',
     },
   ]
@@ -402,8 +402,12 @@ export default function PersonalisationPage() {
                   boxShadow: '0 2px 8px rgba(43,33,29,0.03)',
                 }}
               >
-                <div style={{ position: 'relative', aspectRatio: '1 / 1', width: '100%', backgroundColor: 'var(--colour-parchment)', borderRadius: '2px', overflow: 'hidden', marginBottom: '1rem' }}>
-                  <Image src={p.image} alt={p.name} fill sizes="(max-width: 768px) 100vw, 240px" style={{ objectFit: 'cover' }} />
+                <div style={{ position: 'relative', aspectRatio: '1 / 1', width: '100%', backgroundColor: 'var(--colour-parchment)', borderRadius: '2px', overflow: 'hidden', marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  {p.image ? (
+                    <Image src={p.image} alt={p.name} fill sizes="(max-width: 768px) 100vw, 240px" style={{ objectFit: 'contain' }} />
+                  ) : (
+                    <span style={{ fontSize: '0.6875rem', letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.45 }}>Photo Pending</span>
+                  )}
                   <span
                     style={{
                       position: 'absolute',

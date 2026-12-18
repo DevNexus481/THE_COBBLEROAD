@@ -74,21 +74,21 @@ const COLLECTION_DEFS = [
     slug: 'everyday-bags',
     name: 'Everyday Bags',
     description: 'Versatile leather companions for daily life.',
-    image_url: '/images/products/the-classic-leather-tote-bag/the-classic-leather-tote-bag-01.png',
+    image_url: null,
     sort_order: 2,
   },
   {
     slug: 'travel-essentials',
     name: 'Travel Essentials',
     description: 'Travel with intention. Leather built for the journey.',
-    image_url: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-01.png',
+    image_url: null,
     sort_order: 3,
   },
   {
     slug: 'small-leather-goods',
     name: 'Small Leather Goods',
     description: 'Wallets, cases, sleeves, and everyday carry crafted in full-grain leather.',
-    image_url: '/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-01.png',
+    image_url: null,
     sort_order: 4,
   },
   // Category & Subcategory Collections (sort_order >= 10)
@@ -107,6 +107,8 @@ const COLLECTION_DEFS = [
   { slug: 'aeiou', name: 'AEIOU', description: 'Nocturnal and rogue leather pieces.', image_url: null, sort_order: 22 },
   { slug: 'bad-boy-accessories', name: 'Bad Boy Accessories', description: 'Leather pouches and holsters.', image_url: null, sort_order: 23 },
   { slug: 'joint-case-tan', name: 'Handroll Tube Cases', description: 'Tan leather handroll tube cases.', image_url: null, sort_order: 24 },
+  { slug: 'the-horeca', name: 'THE HoReCa', description: 'Hospitality & bespoke leather essentials.', image_url: null, sort_order: 25 },
+  { slug: 'petcare', name: '#PETCARE', description: 'Handcrafted leather collars, leashes, and pet accessories.', image_url: null, sort_order: 26 },
 ];
 
 async function run() {

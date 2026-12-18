@@ -53,7 +53,7 @@ export default async function HomePage() {
       isNew: p.is_featured,
       isDemo: Boolean(p.is_demo),
       personalisable: Boolean(p.personalisation?.enabled),
-      primaryImage: p.primary_image || { id: p.id, url: '/images/products/real/unfold-laptop-bag/unfold-laptop-bag-01.png', alt: p.name },
+      primaryImage: p.primary_image ?? null,
       variants: p.variants as any,
     }))
     : FEATURED_PRODUCTS.map((p, i) => ({

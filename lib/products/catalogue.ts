@@ -66,7 +66,7 @@ export const SCRAPED_PRODUCTS: CatalogueProduct[] = (SCRAPED_ITEMS as any[]).map
       ? '#422B1E'
       : '#9A633F'
 
-  const primary = item.primaryImage || (item.gallery && item.gallery[0]) || '/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-cover.png'
+  const primary = item.primaryImage || (item.gallery && item.gallery[0]) || ''
 
   return {
     slug: item.slug,
@@ -74,7 +74,7 @@ export const SCRAPED_PRODUCTS: CatalogueProduct[] = (SCRAPED_ITEMS as any[]).map
     shortDescription: item.shortDescription || item.description?.slice(0, 160) || '',
     description: item.description || '',
     primaryImage: primary,
-    gallery: item.gallery && item.gallery.length > 0 ? item.gallery : [primary],
+    gallery: item.gallery && item.gallery.length > 0 ? item.gallery : [],
     variants: [
       {
         colour,

@@ -104,42 +104,15 @@ export function ProductDetailInteractive({
   // 4. Variant Images Calculation
   const galleryImages: GalleryImage[] = useMemo(() => {
     if (!product?.images || product.images.length === 0) {
-      if (demoData?.productId === 'meridian-duffle' || demoData?.name?.includes('Meridian')) {
-        return [
-          {
-            id: 'cbr-tan-main',
-            url: '/images/products/duffle-travel.jpg',
-            alt: 'THE COBBLEROAD Duffle — Tan Heritage',
-          },
-          {
-            id: 'cbr-black-carry',
-            url: '/images/products/variants/meridian-duffle-black-front.jpg',
-            alt: 'THE COBBLEROAD Duffle — Black Carry',
-          },
-          {
-            id: 'cbr-shoulder-strap',
-            url: '/images/products/meridian-duffle-angle.jpg',
-            alt: 'THE COBBLEROAD Duffle — Shoulder Carry Silhouette',
-          },
-          {
-            id: 'cbr-interior-craft',
-            url: '/images/products/meridian-duffle-detail.jpg',
-            alt: 'THE COBBLEROAD Duffle — Interior Craftsmanship & Access',
-          },
-        ]
-      }
-      return [
-        {
-          id: 'demo-img-1',
-          url: demoData?.image || '/images/hero/hero-briefcase.jpg',
-          alt: product?.name || demoData?.name || 'THE COBBLEROAD Bag',
-        },
-        {
-          id: 'demo-img-2',
-          url: '/images/lifestyle/lifestyle-desk.jpg',
-          alt: 'Studio Atelier View',
-        },
-      ]
+      return demoData?.image
+        ? [
+            {
+              id: 'demo-img-1',
+              url: demoData.image,
+              alt: product?.name || demoData?.name || 'THE COBBLEROAD Bag',
+            },
+          ]
+        : []
     }
 
     // Filter images that specifically belong to this variant
@@ -216,7 +189,7 @@ export function ProductDetailInteractive({
 
     const primaryImg = galleryImages[0] ?? {
       id: generateId(),
-      url: '/images/hero/hero-briefcase.jpg',
+      url: '',
       alt: product?.name ?? demoData?.name ?? '',
     }
 

@@ -29,31 +29,31 @@ export const NAV_TAXONOMY: NavParentItem[] = [
   {
     label: 'BAGS & LUGGAGE',
     slug: 'bags-and-luggage',
-    href: '/shop?category=bags-and-luggage',
+    href: '/unisex-bag',
     keywords: ['bag', 'backpack', 'duffle', 'tote', 'rucksack', 'luggage', 'weekender', 'laptop', 'messenger'],
     subItems: [
       {
         label: 'BACKPACK',
         slug: 'bagpack',
-        href: '/shop?category=bagpack',
+        href: '/unisex-bag/leather-backpack-travel-bag',
         keywords: ['backpack', 'rucksack'],
       },
       {
         label: 'HAND-HELD BAGS',
         slug: 'hand-held-bag',
-        href: '/shop?category=hand-held-bag',
+        href: '/unisex-bag/THE-COBBLEROAD-LEATHER-HANDHELD-BAGS-BRIEFCASE-BAGS-TOTE-BAGS',
         keywords: ['tote', 'laptop-bag', 'unfold', 'briefcase'],
       },
       {
         label: 'LUGGAGE & WEEKENDER',
         slug: 'luggage-weekender',
-        href: '/shop?category=luggage-weekender',
+        href: '/unisex-bag/travel-luggage-weekender-travel-bag',
         keywords: ['duffle', 'weekender', 'overnight', 'gym', 'travel'],
       },
       {
         label: 'MESSENGER BAGS',
         slug: 'messenger-bags',
-        href: '/shop?category=messenger-bags',
+        href: '/unisex-bag/LEATHER-MESSENGER-BAGS',
         keywords: ['messenger', 'fanny', 'bum', 'shoulder'],
       },
     ],
@@ -61,19 +61,19 @@ export const NAV_TAXONOMY: NavParentItem[] = [
   {
     label: 'WALLETS',
     slug: 'wallets',
-    href: '/shop?category=wallets',
+    href: '/LEATHER-WALLETS-AND-ACCESSORIES',
     keywords: ['wallet', 'cardholder', 'passport'],
     subItems: [
       {
         label: 'TRAVEL ACCESSORIES',
         slug: 'travel-accessories',
-        href: '/shop?category=travel-accessories',
+        href: '/LEATHER-WALLETS-AND-ACCESSORIES/LEATHER-TRAVEL-ACCESSORIES',
         keywords: ['travel', 'passport', 'fanny', 'sleeve'],
       },
       {
         label: 'UNISEX WALLET',
         slug: 'unisex-wallet',
-        href: '/shop?category=unisex-wallet',
+        href: '/LEATHER-WALLETS-AND-ACCESSORIES/men-wallet-women-wallet',
         keywords: ['wallet', 'cardholder'],
       },
     ],
@@ -81,19 +81,19 @@ export const NAV_TAXONOMY: NavParentItem[] = [
   {
     label: 'AEIOU',
     slug: 'aeiou',
-    href: '/shop?category=aeiou',
+    href: '/leather-wallet-LEATHER-holster',
     keywords: ['aeiou', 'bad boy', 'tube', 'joint', 'occult', 'winchester', 'hunter', 'flask', 'grimoire', 'devil'],
     subItems: [
       {
         label: 'BAD BOY ACCESSORIES',
         slug: 'bad-boy-accessories',
-        href: '/shop?category=bad-boy-accessories',
+        href: '/leather-wallet-LEATHER-holster/LEATHER-HANDROLL-TUBE-JOINT-CASE',
         keywords: ['bad boy', 'winchester', 'hunter', 'flask', 'valet', 'grimoire', 'edc', 'sigil', 'knife'],
       },
       {
         label: 'THE "LEATHER HANDROLL TUBE" JOINT CASE TAN',
         slug: 'joint-case-tan',
-        href: '/shop?category=joint-case-tan',
+        href: '/leather-wallet-LEATHER-holster/leather-roll-tube',
         keywords: ['tube', 'joint case', 'handroll', 'tan'],
       },
     ],
@@ -101,37 +101,37 @@ export const NAV_TAXONOMY: NavParentItem[] = [
   {
     label: 'THE HORECA',
     slug: 'the-horeca',
-    href: '/shop?category=the-horeca',
+    href: '/THE-HoReCa',
     keywords: ['horeca', 'hospitality'],
   },
   {
     label: '#PETCARE',
     slug: 'petcare',
-    href: '/shop?category=petcare',
+    href: '/petcare',
     keywords: ['pet', 'collar', 'leash'],
   },
   {
     label: 'GEAR / TOOL',
     slug: 'gear-tool',
-    href: '/shop?category=gear-tool',
+    href: '/LEATHER-GEAR',
     keywords: ['gear', 'camera', 'tool', 'lifestyle'],
     subItems: [
       {
         label: 'CAMERA ACCESSORIES',
         slug: 'camera-accessories',
-        href: '/shop?category=camera-accessories',
+        href: '/LEATHER-GEAR/LEATHER-CAMERA-STRAP',
         keywords: ['camera strap', 'lens'],
       },
       {
         label: 'CAMERA BAG',
         slug: 'camera-bag',
-        href: '/shop?category=camera-bag',
+        href: '/LEATHER-GEAR/CAMERA-ACCESSORIES',
         keywords: ['camera bag', 'camera'],
       },
       {
         label: 'LIFESTYLE & TRAVEL',
         slug: 'lifestyle-and-travel',
-        href: '/shop?category=lifestyle-and-travel',
+        href: '/LEATHER-GEAR/LIFESTYLE-STYLE',
         keywords: ['lifestyle', 'travel', 'duffle'],
       },
     ],

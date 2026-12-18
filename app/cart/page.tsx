@@ -174,7 +174,7 @@ export default function CartPage() {
                       overflow: 'hidden',
                     }}
                   >
-                    {item.primary_image ? (
+                    {item.primary_image?.url ? (
                       <Image
                         src={item.primary_image.url}
                         alt={item.primary_image.alt ?? item.product?.name ?? 'THE COBBLEROAD Piece'}

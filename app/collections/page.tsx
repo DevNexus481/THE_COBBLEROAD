@@ -77,7 +77,7 @@ export default async function CollectionsPage() {
                     alt={col.name}
                     fill
                     sizes="(max-width: 768px) 100vw, 50vw"
-                    style={{ objectFit: 'cover' }}
+                    style={{ objectFit: 'contain', padding: '1rem' }}
                   />
                 ) : (
                   <div style={{ width: '100%', height: '100%', background: 'var(--colour-parchment)' }} />

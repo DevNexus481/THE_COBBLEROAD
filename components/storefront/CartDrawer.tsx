@@ -200,7 +200,7 @@ export function CartDrawer() {
               {items.map((item) => {
                 const itemPrice = item.current_price?.amountMinor ?? item.price_snapshot?.amountMinor ?? 0
                 const itemTotal = itemPrice * (item.quantity || 1)
-                const imgUrl = item.primary_image?.url || '/images/hero/hero-briefcase.jpg'
+                const imgUrl = item.primary_image?.url || ''
                 const productName = item.product?.name || 'THE COBBLEROAD Leather Piece'
                 const productSlug = item.product?.slug || ''
                 const colour = item.variant?.colour
@@ -217,13 +217,19 @@ export function CartDrawer() {
                   >
                     {/* Thumbnail */}
                     <div className="cart-item-img">
-                      <Image
-                        src={imgUrl}
-                        alt={productName}
-                        fill
-                        sizes="72px"
-                        style={{ objectFit: 'cover' }}
-                      />
+                      {imgUrl ? (
+                        <Image
+                          src={imgUrl}
+                          alt={productName}
+                          fill
+                          sizes="72px"
+                          style={{ objectFit: 'cover' }}
+                        />
+                      ) : (
+                        <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.5625rem', opacity: 0.45, textAlign: 'center', padding: '0.25rem' }}>
+                          Photo Pending
+                        </div>
+                      )}
                     </div>
 
                     {/* Details */}

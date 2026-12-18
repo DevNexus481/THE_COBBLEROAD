@@ -24,9 +24,9 @@ const SEARCH_SUGGESTIONS = [
 
 const FEATURED_ITEMS = [
   { slug: '2pack-laptop-bag-convertible', name: '2Pack Convertible Laptop Bag', category: 'Work Bags', price: '₹15,999', image: '/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-cover.png' },
-  { slug: 'the-wanderer-backpack-leather-coal', name: 'The Wanderer Backpack Leather Coal', category: 'Everyday Bags', price: '₹15,999', image: '/images/products/the-wanderer-backpack-leather-coal/the-wanderer-backpack-leather-coal-01.png' },
-  { slug: 'the-cobbleroad-leather-duffle-bag', name: 'The Cobbleroad Heritage Duffle Bag', category: 'Travel Essentials', price: '₹18,499', image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-01.png' },
-  { slug: 'the-ek-lavya-leather-laptop-sleeve', name: 'The Ek-Lavya Leather Laptop Sleeve', category: 'Work Bags', price: '₹5,999', image: '/images/products/the-ek-lavya-leather-laptop-sleeve/the-ek-lavya-leather-laptop-sleeve-03.png' },
+  { slug: 'the-wanderer-backpack-leather-coal', name: 'The Wanderer Backpack Leather Coal', category: 'Everyday Bags', price: '₹15,999', image: '' },
+  { slug: 'the-cobbleroad-leather-duffle-bag', name: 'The Cobbleroad Heritage Duffle Bag', category: 'Travel Essentials', price: '₹18,499', image: '' },
+  { slug: 'the-ek-lavya-leather-laptop-sleeve', name: 'The Ek-Lavya Leather Laptop Sleeve', category: 'Work Bags', price: '₹5,999', image: '' },
 ]
 
 export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
@@ -145,14 +145,18 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
                 onClick={onClose}
                 className="search-result-card"
               >
-                <div style={{ position: 'relative', width: '3.75rem', height: '3.75rem', borderRadius: '2px', overflow: 'hidden', backgroundColor: 'var(--colour-parchment)', flexShrink: 0 }}>
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    fill
-                    sizes="60px"
-                    style={{ objectFit: 'cover' }}
-                  />
+                <div style={{ position: 'relative', width: '3.75rem', height: '3.75rem', borderRadius: '2px', overflow: 'hidden', backgroundColor: 'var(--colour-parchment)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  {item.image ? (
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      fill
+                      sizes="60px"
+                      style={{ objectFit: 'contain' }}
+                    />
+                  ) : (
+                    <span style={{ fontSize: '0.5rem', letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.45, textAlign: 'center' }}>Pending</span>
+                  )}
                 </div>
                 <div style={{ flexGrow: 1, minWidth: 0 }}>
                   <span style={{ fontSize: '0.6875rem', opacity: 0.5, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{item.category}</span>
