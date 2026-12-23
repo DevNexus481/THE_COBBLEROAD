@@ -3184,3 +3184,93 @@ button {
   border-color: var(--aeiou-gold) !important;
   color: #fff !important;
 }
+
+/* =============================================================================
+   AUTH EDITORIAL CARD SHELL
+   ============================================================================= */
+
+.auth-card-frame {
+  width: 100%;
+  max-width: 58rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  background-color: #F7F4EE;
+  border: 1px solid #D9D1C5;
+  box-shadow: 0 24px 60px rgba(43, 33, 29, 0.08);
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+@media (min-width: 860px) {
+  .auth-card-frame {
+    grid-template-columns: 1.05fr 1fr;
+  }
+}
+
+.auth-card-visual {
+  display: none;
+  position: relative;
+  min-height: 32rem;
+  background-color: var(--colour-espresso);
+}
+
+@media (min-width: 860px) {
+  .auth-card-visual {
+    display: flex;
+    align-items: flex-end;
+  }
+}
+
+.auth-card-visual__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(24, 18, 15, 0.92) 0%,
+    rgba(24, 18, 15, 0.65) 55%,
+    rgba(24, 18, 15, 0.25) 100%
+  );
+}
+
+.auth-card-visual__content {
+  position: relative;
+  z-index: 2;
+  padding: 2.5rem 2.25rem;
+}
+
+.auth-card-body {
+  padding: 2.5rem 1.75rem;
+  background-color: #FAF8F4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (min-width: 640px) {
+  .auth-card-body {
+    padding: 3rem 2.75rem;
+  }
+}
+
+.auth-card-body .form-input {
+  background-color: #FFFFFF;
+  border: 1px solid #D6CEC2;
+  border-radius: 2px;
+  padding: 0.75rem 0.875rem;
+  color: var(--colour-espresso);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-card-body .form-input:focus {
+  border-color: var(--colour-cognac);
+  box-shadow: 0 0 0 3px rgba(154, 99, 63, 0.12);
+}
+
+.auth-card-body .form-label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--colour-charcoal);
+  margin-bottom: 0.4rem;
+}
