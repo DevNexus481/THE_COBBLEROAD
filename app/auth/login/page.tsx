@@ -38,6 +38,10 @@ export default function LoginPage() {
       return
     }
 
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('cbr:admin-login'))
+    }
+
     router.push('/account')
     router.refresh()
   }

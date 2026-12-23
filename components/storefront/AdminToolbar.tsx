@@ -12,7 +12,7 @@ export function AdminToolbar() {
   useEffect(() => {
     const supabase = createClient()
 
-    async function checkAdmin() {
+    async function checkAdminOnLogin() {
       try {
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) return
@@ -31,17 +31,23 @@ export function AdminToolbar() {
       }
     }
 
-    checkAdmin()
+    // Only show Store Manager immediately after an explicit sign-in in this page session;
+    // any browser refresh remounts with isAdmin=false so the storefront looks like a normal user.
+    function handleFreshLogin() {
+      checkAdminOnLogin()
+    }
+    window.addEventListener('cbr:admin-login', handleFreshLogin)
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (session?.user) {
-        checkAdmin()
-      } else {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || !session?.user) {
         setIsAdmin(false)
       }
     })
 
-    return () => subscription.unsubscribe()
+    return () => {
+      window.removeEventListener('cbr:admin-login', handleFreshLogin)
+      subscription.unsubscribe()
+    }
   }, [])
 
   if (!isAdmin) return null
