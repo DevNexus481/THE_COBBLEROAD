@@ -22,7 +22,6 @@ export function Navigation({ siteSettings }: { siteSettings?: PublicSiteSettings
   const [scrolled, setScrolled] = useState(false)
   const [showAnnouncement, setShowAnnouncement] = useState(false)
   const [announcementIndex, setAnnouncementIndex] = useState(0)
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
   const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({})
   const { itemCount, toggleCart, currency, setCurrency } = useCart()
 
@@ -121,114 +120,27 @@ export function Navigation({ siteSettings }: { siteSettings?: PublicSiteSettings
         aria-label="Main navigation"
       >
         <div className="container-site nav-inner">
-          {/* Mobile: hamburger */}
-          <button
-            id="nav-menu-btn"
-            className="nav-icon-btn lg:hidden"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Open navigation menu"
-            aria-expanded={drawerOpen}
-          >
-            <Menu size={20} strokeWidth={1.5} />
-          </button>
+          {/* Left: Menu drawer trigger (all viewports) */}
+          <div className="nav-left">
+            <button
+              id="nav-menu-btn"
+              className="nav-icon-btn"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={drawerOpen}
+            >
+              <Menu size={20} strokeWidth={1.5} />
+            </button>
+          </div>
 
-          {/* Logo lockup */}
-          <Link href="/" className="nav-logo-wrap" aria-label="THE COBBLEROAD — home">
+          {/* Center: Logo lockup */}
+          <Link href="/" className="nav-logo-wrap nav-logo-center" aria-label="THE COBBLEROAD — home">
             <span className="nav-wordmark">THE COBBLEROAD</span>
             <span className="nav-logo-tagline">Leather · Craft · Journey</span>
           </Link>
 
-          {/* Desktop nav links */}
-          <div className="hidden lg:flex items-center gap-5 xl:gap-7" role="menubar">
-            {MAIN_NAV_ITEMS.map((item) => {
-              const hasChildren = item.subItems && item.subItems.length > 0
-
-              if (hasChildren) {
-                const isOpen = activeDropdown === item.label
-                return (
-                  <div
-                    key={item.label}
-                    className="nav-dropdown-group"
-                    onMouseEnter={() => setActiveDropdown(item.label)}
-                    onMouseLeave={() => setActiveDropdown(null)}
-                    onFocus={() => setActiveDropdown(item.label)}
-                    onBlur={(e) => {
-                      if (!e.currentTarget.contains(e.relatedTarget)) {
-                        setActiveDropdown(null)
-                      }
-                    }}
-                  >
-                    <Link
-                      href={item.href}
-                      className={`nav-link ${isOpen ? 'active text-[var(--colour-espresso)]' : ''}`}
-                      role="menuitem"
-                      aria-haspopup="true"
-                      aria-expanded={isOpen}
-                    >
-                      <span>{item.label}</span>
-                      <ChevronDown
-                        size={12}
-                        strokeWidth={2}
-                        className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-                      />
-                    </Link>
-
-                    <div
-                      className={`nav-dropdown-panel ${isOpen ? 'open' : ''}`}
-                      role="menu"
-                      aria-label={item.label}
-                    >
-                      <div className="nav-dropdown-inner">
-                        {item.subItems!.map((sub) => (
-                          <Link
-                            key={sub.label}
-                            href={sub.href}
-                            className="nav-dropdown-item"
-                            role="menuitem"
-                            onClick={() => setActiveDropdown(null)}
-                          >
-                            <span>{sub.label}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )
-              }
-
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className="nav-link"
-                  role="menuitem"
-                >
-                  {item.label}
-                </Link>
-              )
-            })}
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center gap-1">
-            {/* INR currency indicator */}
-            {/* Currency Selector */}
-            <button
-              type="button"
-              onClick={() => setCurrency(currency === 'INR' ? 'USD' : 'INR')}
-              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[0.6875rem] font-medium tracking-[0.08em] transition-all"
-              style={{
-                border: '1px solid var(--colour-border)',
-                backgroundColor: 'var(--colour-parchment)',
-                color: 'var(--colour-espresso)',
-                cursor: 'pointer',
-              }}
-              title={`Currently viewing in ${currency}. Click to switch to ${currency === 'INR' ? 'USD ($)' : 'INR (₹)'}.`}
-              aria-label={`Switch currency from ${currency}`}
-            >
-              <span>{currency === 'INR' ? '🇮🇳 INR ₹' : '🌐 USD $'}</span>
-            </button>
-
+          {/* Right: Search, Account, Bag */}
+          <div className="nav-actions">
             <button
               type="button"
               onClick={() => setSearchModalOpen(true)}
@@ -238,7 +150,6 @@ export function Navigation({ siteSettings }: { siteSettings?: PublicSiteSettings
             >
               <Search size={18} strokeWidth={1.5} />
             </button>
-
 
             <Link href="/account" className="nav-icon-btn" aria-label="My account" id="nav-account-btn">
               <User size={18} strokeWidth={1.5} />
@@ -426,10 +337,10 @@ export function Navigation({ siteSettings }: { siteSettings?: PublicSiteSettings
         <div className="mt-auto pt-6 flex flex-col gap-2">
           {/* Mobile Currency Switcher */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem 0', borderTop: '1px solid var(--colour-border-light)' }}>
-            <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.6 }}>Currency</span>
+            <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.6 }}>Region Currency</span>
             <button
               type="button"
-              onClick={() => setCurrency(currency === 'INR' ? 'USD' : 'INR')}
+              onClick={() => setCurrency(currency === 'INR' ? 'USD' : 'INR', true)}
               style={{
                 padding: '0.25rem 0.6rem',
                 fontSize: '0.75rem',
@@ -441,7 +352,7 @@ export function Navigation({ siteSettings }: { siteSettings?: PublicSiteSettings
                 cursor: 'pointer',
               }}
             >
-              {currency === 'INR' ? '🇮🇳 INR (₹)' : '🌐 USD ($)'}
+              {currency === 'INR' ? 'India · INR (₹)' : 'Global · USD ($)'}
             </button>
           </div>
 

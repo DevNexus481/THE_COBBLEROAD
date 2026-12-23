@@ -32,17 +32,15 @@ export function proxy(request: NextRequest) {
     response = NextResponse.next()
   }
 
-  // 1. Check if user already set their preferred currency
+  // 1. Check if user already set their preferred currency or edge already resolved
   const existingCurrencyCookie = request.cookies.get('cobleroad_currency')?.value
+  const headerCountry =
+    request.headers.get('x-vercel-ip-country') ||
+    request.headers.get('cf-ipcountry') ||
+    request.headers.get('x-country-code')
 
   if (!existingCurrencyCookie) {
-    // 2. Geolocation header check (Vercel, Cloudflare, or local header)
-    const detectedCountry =
-      request.headers.get('x-vercel-ip-country') ||
-      request.headers.get('cf-ipcountry') ||
-      request.headers.get('x-country-code') ||
-      'IN'
-
+    const detectedCountry = headerCountry || 'IN'
     const isInternational = detectedCountry !== 'IN'
     const defaultCurrency = isInternational ? 'USD' : 'INR'
     const defaultMarket = isInternational ? 'INTL' : 'IN'
@@ -63,6 +61,13 @@ export function proxy(request: NextRequest) {
       maxAge: 60 * 60 * 24 * 365,
       sameSite: 'lax',
     })
+    if (headerCountry) {
+      response.cookies.set('cobleroad_geo_source', 'edge', {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 365,
+        sameSite: 'lax',
+      })
+    }
   }
 
   return response

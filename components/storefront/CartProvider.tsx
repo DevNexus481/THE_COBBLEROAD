@@ -21,6 +21,7 @@ import {
   mergeGuestCartServer,
 } from '@/lib/cart/client'
 import { calculateProductPrice } from '@/lib/currency'
+import { currencyFromCoordinates, inferCurrencyFromTimezone } from '@/lib/currency/geo'
 
 // =============================================================================
 // Cart State
@@ -232,7 +233,7 @@ export interface CartContextValue extends CartState {
   openCart: () => void
   closeCart: () => void
   toggleCart: () => void
-  setCurrency: (currency: CurrencyCode) => void
+  setCurrency: (currency: CurrencyCode, manual?: boolean) => void
   dismissWarnings: () => void
   refreshCart: () => Promise<void>
 }
@@ -423,12 +424,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const closeCart = useCallback(() => dispatch({ type: 'CLOSE_DRAWER' }), [])
   const toggleCart = useCallback(() => dispatch({ type: 'TOGGLE_DRAWER' }), [])
   const setCurrency = useCallback(
-    (currency: CurrencyCode) => {
+    (currency: CurrencyCode, manual = true) => {
       dispatch({ type: 'SET_CURRENCY', currency })
       try {
         if (typeof document !== 'undefined') {
           document.cookie = `cobleroad_currency=${currency}; path=/; max-age=31536000; SameSite=Lax`
           document.cookie = `cobleroad_market=${currency === 'USD' ? 'INTL' : 'IN'}; path=/; max-age=31536000; SameSite=Lax`
+          if (manual) {
+            document.cookie = `cobleroad_currency_manual=1; path=/; max-age=31536000; SameSite=Lax`
+          }
         }
       } catch {
         // Ignore cookie errors
@@ -438,6 +442,53 @@ export function CartProvider({ children }: { children: ReactNode }) {
     },
     [refreshCart, router]
   )
+
+  // 5. Automatic location & timezone region detection for INR / USD currency
+  useEffect(() => {
+    if (!state.isHydrated || typeof window === 'undefined') return
+
+    const cookiesStr = document.cookie || ''
+    if (cookiesStr.includes('cobleroad_currency_manual=1')) return
+
+    const currentCookieMatch = cookiesStr.match(/cobleroad_currency=([^;]+)/)
+    const currentCookieCurrency = (currentCookieMatch?.[1] as CurrencyCode) || 'INR'
+    const hasEdgeGeo = cookiesStr.includes('cobleroad_geo_source=edge')
+
+    // Fast timezone check when no CDN edge country header was supplied (e.g. localhost)
+    if (!hasEdgeGeo) {
+      const tzCurrency = inferCurrencyFromTimezone()
+      if (tzCurrency !== currentCookieCurrency) {
+        queueMicrotask(() => {
+          setCurrency(tzCurrency, false)
+        })
+      }
+    }
+
+    // Request browser geolocation permission once per session for exact region currency
+    if (
+      'geolocation' in navigator &&
+      sessionStorage.getItem('cobleroad_geo_prompted') !== '1'
+    ) {
+      sessionStorage.setItem('cobleroad_geo_prompted', '1')
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (document.cookie.includes('cobleroad_currency_manual=1')) return
+          const geoCurrency = currencyFromCoordinates(
+            pos.coords.latitude,
+            pos.coords.longitude
+          )
+          const liveCookie = document.cookie.match(/cobleroad_currency=([^;]+)/)?.[1]
+          if (geoCurrency !== (liveCookie || currentCookieCurrency)) {
+            setCurrency(geoCurrency, false)
+          }
+        },
+        () => {
+          // User denied or location unavailable; keep timezone / edge detection
+        },
+        { timeout: 8000, maximumAge: 86400000 }
+      )
+    }
+  }, [state.isHydrated, setCurrency])
   const dismissWarnings = useCallback(() => dispatch({ type: 'DISMISS_WARNINGS' }), [])
 
   return (
