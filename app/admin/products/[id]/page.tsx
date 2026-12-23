@@ -13,23 +13,27 @@ export default async function ProductEditPage({ params }: ProductEditPageProps) 
 
   const supabase = await createAdminClient()
 
-  // Fetch product with variants and images
-  const { data: product, error } = await supabase
-    .from('products')
-    .select(
-      `
-      id, slug, name, short_description, description, status, is_featured, is_demo, personalisation,
-      product_variants (
-        id, colour, colour_hex, sku, stock_quantity, personalisation_enabled, is_active, sort_order,
-        product_prices (id, currency, amount_minor)
-      ),
-      product_images (
-        id, url, alt, variant_id, is_primary, status, sort_order
+  const [{ data: product, error }, { data: allCollections }] = await Promise.all([
+    supabase
+      .from('products')
+      .select(
+        `
+        id, slug, name, short_description, description, status, is_featured, is_demo,
+        material_description, dimensions_cm, weight_grams, personalisation,
+        product_collections (collection_id),
+        product_variants (
+          id, colour, colour_hex, sku, stock_quantity, personalisation_enabled, is_active, sort_order,
+          product_prices (id, currency, amount_minor)
+        ),
+        product_images (
+          id, url, alt, variant_id, is_primary, status, sort_order
+        )
+        `
       )
-      `
-    )
-    .eq('id', id)
-    .single()
+      .eq('id', id)
+      .single(),
+    supabase.from('collections').select('id, name, slug').order('sort_order'),
+  ])
 
   if (error || !product) {
     notFound()
@@ -49,18 +53,24 @@ export default async function ProductEditPage({ params }: ProductEditPageProps) 
     })),
   }))
 
-  const rawImages = ((product as any).product_images ?? []).map((img: any) => ({
-    id: img.id,
-    url: img.url,
-    alt: img.alt,
-    variant_id: img.variant_id,
-    is_primary: Boolean(img.is_primary),
-    status: img.status || 'approved',
-    sort_order: img.sort_order ?? 0,
-  }))
+  const rawImages = ((product as any).product_images ?? [])
+    .sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    .map((img: any) => ({
+      id: img.id,
+      url: img.url,
+      alt: img.alt,
+      variant_id: img.variant_id,
+      is_primary: Boolean(img.is_primary),
+      status: img.status || 'approved',
+      sort_order: img.sort_order ?? 0,
+    }))
+
+  const selectedCollectionIds = ((product as any).product_collections ?? []).map(
+    (pc: any) => pc.collection_id as string
+  )
 
   return (
-    <div className="container-site" style={{ paddingTop: '2.5rem', paddingBottom: '5rem' }}>
+    <div style={{ paddingBottom: '4rem' }}>
       <ProductEditorClient
         product={{
           id: product.id,
@@ -70,10 +80,15 @@ export default async function ProductEditPage({ params }: ProductEditPageProps) 
           description: product.description,
           status: product.status as any,
           is_featured: product.is_featured,
+          material_description: product.material_description,
+          dimensions_cm: product.dimensions_cm,
+          weight_grams: product.weight_grams,
           personalisation: product.personalisation,
         }}
         variants={rawVariants}
         images={rawImages}
+        allCollections={allCollections || []}
+        selectedCollectionIds={selectedCollectionIds}
       />
     </div>
   )

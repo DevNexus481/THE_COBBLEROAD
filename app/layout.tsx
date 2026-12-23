@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
-import { Navigation } from '@/components/storefront/Navigation'
-import { Footer } from '@/components/storefront/Footer'
 import { CartProvider } from '@/components/storefront/CartProvider'
-import { CartDrawer } from '@/components/storefront/CartDrawer'
-import { AdminToolbar } from '@/components/storefront/AdminToolbar'
+import { StorefrontShell } from '@/components/storefront/StorefrontShell'
+import { getSiteSettings } from '@/lib/site-settings'
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
@@ -53,25 +51,23 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const siteSettings = await getSiteSettings()
+
   return (
     <html lang="en-IN" data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;450;500;600&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet" />
       </head>
       <body>
         <CartProvider>
-          <Navigation />
-          <main id="main-content">{children}</main>
-          <Footer />
-          <CartDrawer />
-          <AdminToolbar />
+          <StorefrontShell siteSettings={siteSettings}>{children}</StorefrontShell>
         </CartProvider>
       </body>
     </html>

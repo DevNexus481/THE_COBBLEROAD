@@ -4,11 +4,24 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { Search, X, ArrowRight } from 'lucide-react'
+import { Search, X, ArrowRight, Loader2 } from 'lucide-react'
+import { formatAmount } from '@/lib/currency'
+import { useCart } from './CartProvider'
+import type { CurrencyCode } from '@/types'
 
 interface QuickSearchModalProps {
   isOpen: boolean
   onClose: () => void
+}
+
+interface SearchHit {
+  id: string
+  slug: string
+  name: string
+  shortDescription: string | null
+  imageUrl: string | null
+  priceMinor: number
+  currency: CurrencyCode
 }
 
 const SEARCH_SUGGESTIONS = [
@@ -19,20 +32,21 @@ const SEARCH_SUGGESTIONS = [
   'Gym Bag',
   'Rucksack',
   'Tote',
-  'Bum Bag',
-]
-
-const FEATURED_ITEMS = [
-  { slug: '2pack-laptop-bag-convertible', name: '2Pack Convertible Laptop Bag', category: 'Work Bags', price: '₹15,999', image: '/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-cover.png' },
-  { slug: 'the-wanderer-backpack-leather-coal', name: 'The Wanderer Backpack Leather Coal', category: 'Everyday Bags', price: '₹15,999', image: '/images/products/the-wanderer-backpack-leather-coal/the-wanderer-backpack-leather-coal-cover.png' },
-  { slug: 'the-cobbleroad-leather-duffle-bag', name: 'The Cobbleroad Heritage Duffle Bag', category: 'Travel Essentials', price: '₹18,499', image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-cover.png' },
-  { slug: 'the-ek-lavya-leather-laptop-sleeve', name: 'The Ek-Lavya Leather Laptop Sleeve', category: 'Work Bags', price: '₹5,999', image: '/images/products/the-ek-lavya-leather-laptop-sleeve/the-ek-lavya-leather-laptop-sleeve-cover.png' },
+  'Wallet',
 ]
 
 export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
   const [query, setQuery] = useState('')
+  const [results, setResults] = useState<SearchHit[]>([])
+  const [loading, setLoading] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
+  const { currency } = useCart()
+
+  function handleClose() {
+    setQuery('')
+    onClose()
+  }
 
   useEffect(() => {
     if (isOpen) {
@@ -40,7 +54,6 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
       document.body.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = ''
-      setQuery('')
     }
     return () => {
       document.body.style.overflow = ''
@@ -50,6 +63,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape' && isOpen) {
+        setQuery('')
         onClose()
       }
     }
@@ -57,22 +71,46 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isOpen, onClose])
 
+  useEffect(() => {
+    if (!isOpen) return
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      setLoading(true)
+      try {
+        const res = await fetch(
+          `/api/search?q=${encodeURIComponent(query.trim())}&limit=4&currency=${currency}`,
+          { signal: controller.signal }
+        )
+        if (res.ok) {
+          const data = await res.json()
+          setResults(data.items ?? [])
+        }
+      } catch {
+        // Ignore abort / transient error
+      } finally {
+        setLoading(false)
+      }
+    }, query.trim() ? 180 : 0)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [isOpen, query, currency])
+
   if (!isOpen) return null
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (query.trim()) {
-      onClose()
-      router.push(`/search?q=${encodeURIComponent(query.trim())}`)
+      const target = `/search?q=${encodeURIComponent(query.trim())}`
+      handleClose()
+      router.push(target)
     }
   }
 
-  const filteredPreview = query.trim()
-    ? FEATURED_ITEMS.filter((i) => i.name.toLowerCase().includes(query.toLowerCase()) || i.category.toLowerCase().includes(query.toLowerCase()))
-    : FEATURED_ITEMS
-
   return (
-    <div className="search-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Search catalog">
+    <div className="search-modal-backdrop" onClick={handleClose} role="dialog" aria-modal="true" aria-label="Search catalog">
       <div className="search-modal-container" onClick={(e) => e.stopPropagation()}>
         {/* Search Input Bar */}
         <form onSubmit={handleSubmit} className="search-modal-form">
@@ -107,7 +145,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
               key={term}
               type="button"
               onClick={() => {
-                onClose()
+                handleClose()
                 router.push(`/search?q=${encodeURIComponent(term)}`)
               }}
               className="suggestion-chip"
@@ -117,18 +155,20 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
           ))}
         </div>
 
-        {/* Live / Curated Preview */}
+        {/* Live Storefront Search Results */}
         <div className="search-modal-results">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-            <span style={{ fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, opacity: 0.6 }}>
-              {query.trim() ? `Matching Pieces (${filteredPreview.length})` : 'Curated Atelier Highlights'}
+            <span style={{ fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, opacity: 0.6, display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+              {query.trim() ? `Matching Pieces (${results.length})` : 'Curated Atelier Highlights'}
+              {loading && <Loader2 size={12} className="animate-spin" />}
             </span>
             {query.trim() && (
               <button
                 type="button"
                 onClick={() => {
-                  onClose()
-                  router.push(`/search?q=${encodeURIComponent(query.trim())}`)
+                  const target = `/search?q=${encodeURIComponent(query.trim())}`
+                  handleClose()
+                  router.push(target)
                 }}
                 style={{ fontSize: '0.75rem', color: 'var(--colour-cognac)', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem' }}
               >
@@ -137,37 +177,44 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-            {filteredPreview.map((item) => (
-              <Link
-                key={item.slug}
-                href={`/products/${item.slug}`}
-                onClick={onClose}
-                className="search-result-card"
-              >
-                <div style={{ position: 'relative', width: '3.75rem', height: '3.75rem', borderRadius: '2px', overflow: 'hidden', backgroundColor: 'var(--colour-parchment)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  {item.image ? (
-                    <Image
-                      src={item.image}
-                      alt={item.name}
-                      fill
-                      sizes="60px"
-                      style={{ objectFit: 'contain' }}
-                    />
-                  ) : (
-                    <span style={{ fontSize: '0.5rem', letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.45, textAlign: 'center' }}>Pending</span>
-                  )}
-                </div>
-                <div style={{ flexGrow: 1, minWidth: 0 }}>
-                  <span style={{ fontSize: '0.6875rem', opacity: 0.5, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{item.category}</span>
-                  <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '0.9375rem', fontWeight: 400, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {item.name}
-                  </h4>
-                  <span style={{ fontSize: '0.8125rem', fontWeight: 500, color: 'var(--colour-espresso)' }}>{item.price}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          {results.length > 0 ? (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+              {results.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/products/${item.slug}`}
+                  onClick={handleClose}
+                  className="search-result-card"
+                >
+                  <div style={{ position: 'relative', width: '3.75rem', height: '3.75rem', borderRadius: '2px', overflow: 'hidden', backgroundColor: 'var(--colour-parchment)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    {item.imageUrl ? (
+                      <Image
+                        src={item.imageUrl}
+                        alt={item.name}
+                        fill
+                        sizes="60px"
+                        style={{ objectFit: 'contain' }}
+                      />
+                    ) : (
+                      <span style={{ fontSize: '0.5rem', letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.45, textAlign: 'center' }}>Pending</span>
+                    )}
+                  </div>
+                  <div style={{ flexGrow: 1, minWidth: 0 }}>
+                    <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '0.9375rem', fontWeight: 400, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {item.name}
+                    </h4>
+                    <span style={{ fontSize: '0.8125rem', fontWeight: 500, color: 'var(--colour-espresso)' }}>
+                      {item.priceMinor > 0 ? formatAmount(item.priceMinor, item.currency || currency) : 'View Piece'}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : !loading ? (
+            <p style={{ fontSize: '0.875rem', opacity: 0.6, padding: '1rem 0' }}>
+              {query.trim() ? `No matching pieces found for "${query.trim()}".` : 'Browse our handcrafted leather collection.'}
+            </p>
+          ) : null}
         </div>
 
         {/* Footer Hint */}

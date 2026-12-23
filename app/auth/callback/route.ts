@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { sanitizeRedirectPath } from '@/lib/utils'
 
 /**
- * OAuth callback handler.
- * Exchanges the auth code for a session and redirects.
+ * Auth callback handler.
+ * Exchanges the auth code for a session and safely redirects within the same origin.
  */
 export async function GET(req: NextRequest) {
   const { searchParams, origin } = new URL(req.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/'
+  const next = sanitizeRedirectPath(searchParams.get('next'), '/account')
 
   if (code) {
     const supabase = await createClient()

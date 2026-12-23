@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Lock, CreditCard, MapPin, ChevronRight, AlertTriangle } from 'lucide-react'
+import { Lock, CreditCard, ChevronRight, AlertTriangle } from 'lucide-react'
 import { useCart } from '@/components/storefront/CartProvider'
 import { formatAmount, calculateProductPrice } from '@/lib/currency'
 import { ShippingAddressSchema } from '@/lib/validation'
@@ -45,7 +45,7 @@ declare global {
 }
 
 export default function CheckoutPage() {
-  const { items, subtotalMinor, currency, clearCart, isHydrated, hasUnavailableItems } = useCart()
+  const { items, currency, clearCart, isHydrated, hasUnavailableItems } = useCart()
   const router = useRouter()
   const [step, setStep] = useState<'address' | 'payment'>('address')
   const [isSubmitting, setIsSubmitting] = useState(false)

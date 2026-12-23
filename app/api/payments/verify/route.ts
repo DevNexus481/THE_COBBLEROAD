@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { cookies } from 'next/headers'
 import { verifyPaymentSignature } from '@/lib/razorpay'
-import { createAdminClient } from '@/lib/supabase/server'
+import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { PaymentVerificationSchema } from '@/lib/validation'
+import { setGuestOrderAccessCookie } from '@/lib/orders/access'
+import { CART_CONFIG, clearAllItems } from '@/lib/cart/service'
 
 export async function POST(req: NextRequest) {
   try {
@@ -48,7 +51,23 @@ export async function POST(req: NextRequest) {
     if (!['payment_pending', 'pending'].includes(order.status)) {
       // Already processed (idempotent)
       if (order.status === 'paid') {
-        return NextResponse.json({ success: true, order_id })
+        // --- Clear server cart (best-effort) ---
+    try {
+      const cookieStore = await cookies()
+      const guestSessionId = cookieStore.get(CART_CONFIG.GUEST_COOKIE_NAME)?.value ?? null
+      const userClient = await createClient()
+      const { data: { user } } = await userClient.auth.getUser()
+      await clearAllItems(supabase, {
+        userId: user?.id ?? null,
+        guestSessionId,
+      })
+    } catch {
+      // Non-fatal cart cleanup
+    }
+
+    const res = NextResponse.json({ success: true, order_id })
+    await setGuestOrderAccessCookie(res, order_id)
+    return res
       }
       return NextResponse.json({ success: false, error: `Unexpected order status: ${order.status}` }, { status: 409 })
     }
@@ -67,7 +86,23 @@ export async function POST(req: NextRequest) {
 
     if (payment.status === 'captured') {
       // Already captured — idempotent
-      return NextResponse.json({ success: true, order_id })
+      // --- Clear server cart (best-effort) ---
+    try {
+      const cookieStore = await cookies()
+      const guestSessionId = cookieStore.get(CART_CONFIG.GUEST_COOKIE_NAME)?.value ?? null
+      const userClient = await createClient()
+      const { data: { user } } = await userClient.auth.getUser()
+      await clearAllItems(supabase, {
+        userId: user?.id ?? null,
+        guestSessionId,
+      })
+    } catch {
+      // Non-fatal cart cleanup
+    }
+
+    const res = NextResponse.json({ success: true, order_id })
+    await setGuestOrderAccessCookie(res, order_id)
+    return res
     }
 
     // --- Update payment and order in a transaction-like sequence ---
@@ -117,7 +152,23 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({ success: true, order_id })
+    // --- Clear server cart (best-effort) ---
+    try {
+      const cookieStore = await cookies()
+      const guestSessionId = cookieStore.get(CART_CONFIG.GUEST_COOKIE_NAME)?.value ?? null
+      const userClient = await createClient()
+      const { data: { user } } = await userClient.auth.getUser()
+      await clearAllItems(supabase, {
+        userId: user?.id ?? null,
+        guestSessionId,
+      })
+    } catch {
+      // Non-fatal cart cleanup
+    }
+
+    const res = NextResponse.json({ success: true, order_id })
+    await setGuestOrderAccessCookie(res, order_id)
+    return res
   } catch (err) {
     console.error('[verify-payment] unexpected', err)
     return NextResponse.json({ success: false, error: 'Internal server error.' }, { status: 500 })

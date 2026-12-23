@@ -1,9 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { NewsletterSchema } from '@/lib/validation'
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit'
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req)
+    const rl = checkRateLimit(`newsletter:${ip}`, 10, 60_000)
+    if (!rl.allowed) {
+      return NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429 })
+    }
+
     const body = await req.json()
     const parsed = NewsletterSchema.safeParse(body)
 

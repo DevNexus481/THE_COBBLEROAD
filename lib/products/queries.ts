@@ -5,8 +5,15 @@
 
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import type { ProductCard, Product, Collection, CurrencyCode } from '@/types'
-import { isValidUUID, getFallbackVariant } from '@/lib/products/fallback-data'
+import { isValidUUID } from '@/lib/utils'
 import { calculateProductPrice } from '@/lib/currency'
+
+function resolveVariantCurrencyMinor(prices: any[], currency: CurrencyCode): number {
+  const exact = (prices ?? []).find((pr: any) => pr.currency === currency)
+  if (exact) return exact.amount_minor ?? 0
+  const inr = (prices ?? []).find((pr: any) => pr.currency === 'INR') || (prices ?? [])[0]
+  return inr ? calculateProductPrice(inr.amount_minor ?? 0, currency) : 0
+}
 
 /**
  * Fetch all published products for the shop page.
@@ -34,6 +41,10 @@ export async function getPublishedProducts({
   const supabase = await createClient()
 
   try {
+    const collectionsJoin = collectionSlug
+      ? `product_collections!inner (collections!inner (id, slug, name))`
+      : `product_collections (collections (id, slug, name))`
+
     let query = supabase
       .from('products')
       .select(
@@ -44,9 +55,7 @@ export async function getPublishedProducts({
           id, colour, colour_hex, stock_quantity, is_active, sort_order, personalisation_enabled,
           product_prices (id, currency, amount_minor)
         ),
-        product_collections!inner (
-          collections (id, slug, name)
-        )
+        ${collectionsJoin}
         `,
         { count: 'exact' }
       )
@@ -54,13 +63,18 @@ export async function getPublishedProducts({
 
     // Search
     if (search) {
-      query = query.ilike('name', `%${search}%`)
+      const clean = search.replace(/[%_,]/g, ' ').trim()
+      if (clean) {
+        query = query.or(`name.ilike.%${clean}%,short_description.ilike.%${clean}%`)
+      }
     }
 
     // Collection filter
     if (collectionSlug) {
       query = query.eq('product_collections.collections.slug', collectionSlug)
     }
+
+    const isPriceSort = sortBy === 'price_asc' || sortBy === 'price_desc'
 
     // Sorting
     switch (sortBy) {
@@ -72,12 +86,14 @@ export async function getPublishedProducts({
         break
       case 'price_asc':
       case 'price_desc':
-        // Price sorting is done post-query since prices are in a nested table
+        // Price sorting is computed across the full filtered set prior to pagination
         query = query.order('created_at', { ascending: false })
         break
     }
 
-    query = query.range(offset, offset + limit - 1)
+    if (!isPriceSort) {
+      query = query.range(offset, offset + limit - 1)
+    }
 
     const { data, count, error } = await query
 
@@ -87,7 +103,7 @@ export async function getPublishedProducts({
     }
 
     // Map to ProductCard shape
-    const products: ProductCard[] = (data ?? []).map((p: any) => {
+    let products: ProductCard[] = (data ?? []).map((p: any) => {
       const allImages = (p.product_images ?? []).sort((a: any, b: any) => a.sort_order - b.sort_order)
       const primaryImage = allImages.find((img: any) => img.is_primary) ?? allImages[0] ?? null
 
@@ -111,23 +127,24 @@ export async function getPublishedProducts({
               colour: v.colour,
               colour_hex: v.colour_hex,
               stock_quantity: v.stock_quantity,
-              prices: (v.product_prices ?? []).filter((pr: any) => pr.currency === currency),
+              prices: v.product_prices ?? [],
               image_url: variantImg?.url ?? primaryImage?.url ?? null,
             }
           }),
       }
     })
 
-    // Price sorting post-query
-    if (sortBy === 'price_asc' || sortBy === 'price_desc') {
+    // Cross-page price sorting before pagination slice
+    if (isPriceSort) {
       products.sort((a, b) => {
-        const aPrice = a.variants[0]?.prices[0]?.amount_minor ?? 0
-        const bPrice = b.variants[0]?.prices[0]?.amount_minor ?? 0
+        const aPrice = resolveVariantCurrencyMinor(a.variants[0]?.prices ?? [], currency)
+        const bPrice = resolveVariantCurrencyMinor(b.variants[0]?.prices ?? [], currency)
         return sortBy === 'price_asc' ? aPrice - bPrice : bPrice - aPrice
       })
+      products = products.slice(offset, offset + limit)
     }
 
-    return { products, total: count ?? 0, error: null }
+    return { products, total: count ?? products.length, error: null }
   } catch (err) {
     console.error('[getPublishedProducts] unexpected', err)
     return { products: [], total: 0, error: 'Unexpected error' }
@@ -258,15 +275,8 @@ export async function verifyProductPrice(
         }
       }
     } catch {
-      // Fall through to fallback
+      return null
     }
-  }
-
-  // Fallback to verified catalog for demo / development
-  const fallback = getFallbackVariant(variantId)
-  if (fallback) {
-    const amountMinor = calculateProductPrice(fallback.amountMinor, currency)
-    return { amountMinor, productId: fallback.productId }
   }
 
   return null
@@ -288,13 +298,8 @@ export async function getVariantStock(variantId: string): Promise<number | null>
 
       if (data) return data.stock_quantity
     } catch {
-      // Fall through to fallback
+      return null
     }
-  }
-
-  const fallback = getFallbackVariant(variantId)
-  if (fallback) {
-    return fallback.stock
   }
 
   return null

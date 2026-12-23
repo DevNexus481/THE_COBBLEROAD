@@ -15,6 +15,7 @@ import type {
   CurrencyCode,
   ValidatedCart,
 } from '@/types'
+import { calculateProductPrice, formatAmount } from '@/lib/currency'
 
 // Configurable business constraints
 export const CART_CONFIG = {
@@ -261,8 +262,13 @@ export async function getValidatedCart(
 
     // Determine current live price in target currency
     const livePrices: any[] = variant?.product_prices || []
-    const livePriceRow = livePrices.find((p) => p.currency === targetCurrency)
-    const currentPriceMinor = livePriceRow?.amount_minor ?? row.price_minor_snapshot
+    const exactPriceRow = livePrices.find((p) => p.currency === targetCurrency)
+    const inrPriceRow = livePrices.find((p) => p.currency === 'INR')
+    const currentPriceMinor = exactPriceRow
+      ? exactPriceRow.amount_minor
+      : inrPriceRow
+        ? calculateProductPrice(inrPriceRow.amount_minor, targetCurrency)
+        : row.price_minor_snapshot
     const snapshotPriceMinor = row.price_minor_snapshot
 
     let isAvailable = true
@@ -293,12 +299,12 @@ export async function getValidatedCart(
       )
     }
 
-    // 4. Live Price Change Check
+    // 4. Live Price Change Check (only compare within the same snapshot currency)
     let priceChanged = false
-    if (isAvailable && currentPriceMinor !== snapshotPriceMinor) {
+    if (isAvailable && row.currency_snapshot === targetCurrency && currentPriceMinor !== snapshotPriceMinor) {
       priceChanged = true
       hasPriceChanges = true
-      const diffFormatted = `₹${(Math.abs(currentPriceMinor - snapshotPriceMinor) / 100).toLocaleString('en-IN')}`
+      const diffFormatted = formatAmount(Math.abs(currentPriceMinor - snapshotPriceMinor), targetCurrency)
       if (currentPriceMinor > snapshotPriceMinor) {
         warnings.push(`"${product.name}" price updated (+${diffFormatted}).`)
       } else {
@@ -416,9 +422,15 @@ export async function addItemToServerCart(
   }
 
   // Determine current price
+  const targetCurrency = context.currency || CART_CONFIG.DEFAULT_CURRENCY
   const prices: any[] = variant.product_prices || []
-  const priceRow = prices.find((p) => p.currency === (context.currency || CART_CONFIG.DEFAULT_CURRENCY))
-  const amountMinor = priceRow?.amount_minor ?? input.priceSnapshot?.amountMinor ?? 0
+  const priceRow = prices.find((p) => p.currency === targetCurrency)
+  const inrRow = prices.find((p) => p.currency === 'INR')
+  const amountMinor = priceRow
+    ? priceRow.amount_minor
+    : inrRow
+      ? calculateProductPrice(inrRow.amount_minor, targetCurrency)
+      : input.priceSnapshot?.amountMinor ?? 0
 
   // 2. Check if an equivalent line already exists in this cart
   // (matches variant_id and normalized personalisation)
@@ -566,14 +578,15 @@ export async function clearAllItems(
 export async function mergeGuestCartIntoUserCart(
   supabase: SupabaseClient,
   userId: string,
-  guestSessionId: string
+  guestSessionId: string,
+  targetCurrency: CurrencyCode = CART_CONFIG.DEFAULT_CURRENCY
 ): Promise<MergeCartResult> {
   if (!isValidUuid(userId) || !isValidUuid(guestSessionId)) {
     throw new Error('Invalid user ID or guest session ID for cart merge.')
   }
 
   // 1. Resolve User Cart (Destination)
-  const userCartRow = await getOrCreateCartRow(supabase, { userId })
+  const userCartRow = await getOrCreateCartRow(supabase, { userId, currency: targetCurrency })
   if (!userCartRow) {
     throw new Error('Failed to resolve account cart for user.')
   }
@@ -587,7 +600,7 @@ export async function mergeGuestCartIntoUserCart(
 
   if (!guestCart?.id || guestCart.id === userCartRow.id) {
     // Nothing to merge or already merged
-    const validated = await getValidatedCart(supabase, userCartRow.id)
+    const validated = await getValidatedCart(supabase, userCartRow.id, targetCurrency)
     return { cart: validated, mergedLineCount: 0, warnings: [] }
   }
 
@@ -611,7 +624,7 @@ export async function mergeGuestCartIntoUserCart(
     .eq('cart_id', guestCart.id)
 
   if (!guestItems || guestItems.length === 0) {
-    const validated = await getValidatedCart(supabase, userCartRow.id)
+    const validated = await getValidatedCart(supabase, userCartRow.id, targetCurrency)
     return { cart: validated, mergedLineCount: 0, warnings: [] }
   }
 
@@ -703,7 +716,7 @@ export async function mergeGuestCartIntoUserCart(
     .delete()
     .eq('cart_id', guestCart.id)
 
-  const validatedCart = await getValidatedCart(supabase, userCartRow.id)
+  const validatedCart = await getValidatedCart(supabase, userCartRow.id, targetCurrency)
   return {
     cart: validatedCart,
     mergedLineCount: mergedCount,

@@ -9,14 +9,13 @@ const nextConfig: NextConfig = {
   ],
   images: {
     qualities: [75, 85, 88, 90, 92],
-  },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'qlhbnmbmkyugkzrnwsej.supabase.co',
+        pathname: '/storage/v1/object/public/**',
       },
-    },
+    ],
   },
 };
 

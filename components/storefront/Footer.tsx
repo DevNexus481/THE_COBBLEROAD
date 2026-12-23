@@ -1,8 +1,10 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Mail } from 'lucide-react'
+import type { PublicSiteSettings } from '@/lib/site-settings'
 
 function InstagramIcon({ size = 18 }: { size?: number }) {
   return (
@@ -62,8 +64,41 @@ const POLICY_LINKS = [
   { href: '/policies/terms', label: 'Terms & Conditions' },
 ]
 
-export function Footer() {
+export function Footer({ siteSettings }: { siteSettings?: PublicSiteSettings }) {
   const year = 2026
+  const [email, setEmail] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
+
+  const contactEmail = siteSettings?.contactEmail || 'info@thecobbleroad.com'
+  const instagramUrl = siteSettings?.instagramUrl || null
+  const facebookUrl = siteSettings?.facebookUrl || null
+
+  async function handleNewsletterSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!email.trim()) return
+    setSubmitting(true)
+    setFeedback(null)
+
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setFeedback({ type: 'err', text: data.error || 'Could not subscribe. Please check your email.' })
+      } else {
+        setFeedback({ type: 'ok', text: 'Welcome to THE COBBLEROAD. You are now subscribed.' })
+        setEmail('')
+      }
+    } catch {
+      setFeedback({ type: 'err', text: 'Network error. Please try again.' })
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
     <footer className="footer" aria-label="Site footer">
@@ -96,26 +131,34 @@ export function Footer() {
             </p>
             {/* Social */}
             <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
+              {instagramUrl && (
+                <a
+                  href={instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="THE COBBLEROAD on Instagram"
+                  style={{ color: 'rgba(247,244,238,0.5)', transition: 'color 0.15s ease' }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--colour-ivory)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(247,244,238,0.5)')}
+                >
+                  <InstagramIcon size={18} />
+                </a>
+              )}
+              {facebookUrl && (
+                <a
+                  href={facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="THE COBBLEROAD on Facebook"
+                  style={{ color: 'rgba(247,244,238,0.5)', transition: 'color 0.15s ease' }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--colour-ivory)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(247,244,238,0.5)')}
+                >
+                  <FacebookIcon size={18} />
+                </a>
+              )}
               <a
-                href="#"
-                aria-label="THE COBBLEROAD on Instagram"
-                style={{ color: 'rgba(247,244,238,0.5)', transition: 'color 0.15s ease' }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--colour-ivory)')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(247,244,238,0.5)')}
-              >
-                <InstagramIcon size={18} />
-              </a>
-              <a
-                href="#"
-                aria-label="THE COBBLEROAD on Facebook"
-                style={{ color: 'rgba(247,244,238,0.5)', transition: 'color 0.15s ease' }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--colour-ivory)')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(247,244,238,0.5)')}
-              >
-                <FacebookIcon size={18} />
-              </a>
-              <a
-                href="mailto:info@thecobbleroad.com"
+                href={`mailto:${contactEmail}`}
                 aria-label="Email THE COBBLEROAD"
                 style={{ color: 'rgba(247,244,238,0.5)', transition: 'color 0.15s ease' }}
                 onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--colour-ivory)')}
@@ -195,13 +238,8 @@ export function Footer() {
             Unsubscribe at any time.
           </p>
           <form
-            action="/api/newsletter"
-            method="POST"
+            onSubmit={handleNewsletterSubmit}
             style={{ display: 'flex', gap: '0', maxWidth: '22rem' }}
-            onSubmit={(e) => {
-              e.preventDefault()
-              // Will be handled by server route
-            }}
           >
             <label htmlFor="footer-email" className="sr-only">
               Email address
@@ -211,6 +249,8 @@ export function Footer() {
               name="email"
               type="email"
               required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="your@email.com"
               style={{
                 flex: 1,
@@ -226,6 +266,7 @@ export function Footer() {
             />
             <button
               type="submit"
+              disabled={submitting}
               style={{
                 background: 'var(--colour-cognac)',
                 color: 'var(--colour-ivory)',
@@ -236,13 +277,26 @@ export function Footer() {
                 textTransform: 'uppercase',
                 fontFamily: 'var(--font-sans)',
                 fontWeight: 500,
-                cursor: 'pointer',
+                cursor: submitting ? 'wait' : 'pointer',
                 whiteSpace: 'nowrap',
+                opacity: submitting ? 0.75 : 1,
               }}
             >
-              Subscribe
+              {submitting ? 'Joining…' : 'Subscribe'}
             </button>
           </form>
+          {feedback && (
+            <p
+              role="status"
+              style={{
+                marginTop: '0.625rem',
+                fontSize: '0.8125rem',
+                color: feedback.type === 'ok' ? '#a7f3d0' : '#fecaca',
+              }}
+            >
+              {feedback.text}
+            </p>
+          )}
         </div>
 
         {/* Bottom bar */}

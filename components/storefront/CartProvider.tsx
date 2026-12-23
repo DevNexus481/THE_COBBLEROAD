@@ -9,6 +9,7 @@ import {
   useRef,
   type ReactNode,
 } from 'react'
+import { useRouter } from 'next/navigation'
 import type { CartItem, CurrencyCode, ValidatedCart } from '@/types'
 import { createClient } from '@/lib/supabase/client'
 import {
@@ -248,6 +249,7 @@ const GUEST_SESSION_STORAGE_KEY = 'cobleroad-guest-session'
 export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, initialState)
   const isMergingRef = useRef(false)
+  const router = useRouter()
 
   // 1. Instant local hydration on client mount
   useEffect(() => {
@@ -322,6 +324,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
           try {
             const guestSessionId = localStorage.getItem(GUEST_SESSION_STORAGE_KEY)
             const result = await mergeGuestCartServer(guestSessionId)
+            if (result?.guestSessionId) {
+              localStorage.setItem(GUEST_SESSION_STORAGE_KEY, result.guestSessionId)
+            }
             if (result?.cart) {
               dispatch({ type: 'SET_VALIDATED_CART', cart: result.cart })
             }
@@ -428,8 +433,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       } catch {
         // Ignore cookie errors
       }
+      refreshCart()
+      router.refresh()
     },
-    []
+    [refreshCart, router]
   )
   const dismissWarnings = useCallback(() => dispatch({ type: 'DISMISS_WARNINGS' }), [])
 

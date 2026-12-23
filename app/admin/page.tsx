@@ -1,7 +1,7 @@
 import { requireAdmin } from '@/lib/auth'
 import { createAdminClient } from '@/lib/supabase/server'
 import Link from 'next/link'
-import { ShoppingBag, Users, Package, TrendingUp, AlertCircle, Clock, CheckCircle2 } from 'lucide-react'
+import { ShoppingBag, Users, Package, TrendingUp } from 'lucide-react'
 import { formatAmount } from '@/lib/currency'
 
 export const metadata = { title: 'Admin Dashboard — THE COBBLEROAD' }
@@ -21,9 +21,12 @@ async function getDashboardStats() {
     supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'customer'),
     supabase.from('products').select('id', { count: 'exact', head: true }),
     supabase.from('orders').select('id, order_number, status, total_minor, currency, created_at').order('created_at', { ascending: false }).limit(8),
-    supabase.from('orders').select('total_minor').eq('status', 'paid').then(({ data }) =>
-      (data ?? []).reduce((sum, o) => sum + (o.total_minor ?? 0), 0)
-    ),
+    supabase
+      .from('orders')
+      .select('total_minor')
+      .in('status', ['paid', 'processing', 'shipped', 'delivered'])
+      .eq('currency', 'INR')
+      .then(({ data }) => (data ?? []).reduce((sum, o) => sum + (o.total_minor ?? 0), 0)),
     supabase.from('orders').select('id', { count: 'exact', head: true }).in('status', ['payment_pending', 'paid', 'processing']),
   ])
 
@@ -54,7 +57,7 @@ export default async function AdminDashboardPage() {
   const stats = await getDashboardStats()
 
   const statCards = [
-    { label: 'Total Revenue', value: formatAmount(stats.totalRevenuePaise, 'INR'), icon: <TrendingUp size={18} strokeWidth={1.5} />, note: 'Paid orders only' },
+    { label: 'Total Revenue', value: formatAmount(stats.totalRevenuePaise, 'INR'), icon: <TrendingUp size={18} strokeWidth={1.5} />, note: 'Paid & fulfilled INR orders' },
     { label: 'Total Orders', value: stats.totalOrders.toLocaleString(), icon: <ShoppingBag size={18} strokeWidth={1.5} />, note: `${stats.pendingOrders} active` },
     { label: 'Customers', value: stats.totalCustomers.toLocaleString(), icon: <Users size={18} strokeWidth={1.5} />, note: 'Registered accounts' },
     { label: 'Products', value: stats.totalProducts.toLocaleString(), icon: <Package size={18} strokeWidth={1.5} />, note: 'In catalogue' },
@@ -62,22 +65,23 @@ export default async function AdminDashboardPage() {
 
   return (
     <div>
-      <div style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.75rem', fontWeight: 400, color: 'var(--colour-espresso)' }}>
-          Dashboard
-        </h1>
-        <p style={{ fontSize: '0.875rem', opacity: 0.55, marginTop: '0.25rem' }}>
-          Overview of store activity
-        </p>
-      </div>
-
-      {/* Demo notice */}
-      <div className="demo-notice" style={{ marginBottom: '2rem' }}>
-        <AlertCircle size={15} />
-        <span>
-          Stats show live database data. Products remain in <strong>draft</strong> until reviewed
-          and published via the Products page. All prices are demo placeholders — verify before publishing.
-        </span>
+      <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+        <div>
+          <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.75rem', fontWeight: 400, color: 'var(--colour-espresso)' }}>
+            Dashboard
+          </h1>
+          <p style={{ fontSize: '0.875rem', opacity: 0.55, marginTop: '0.25rem' }}>
+            Live overview of store activity, inventory, and orders
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <Link href="/admin/products/new" className="btn btn-primary btn-sm">
+            + Add New Piece
+          </Link>
+          <Link href="/admin/orders" className="btn btn-secondary btn-sm">
+            Manage Orders
+          </Link>
+        </div>
       </div>
 
       {/* Stat cards */}
@@ -119,7 +123,7 @@ export default async function AdminDashboardPage() {
         {stats.recentOrders.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '3rem 0', opacity: 0.4 }}>
             <ShoppingBag size={32} strokeWidth={1} style={{ margin: '0 auto 0.75rem' }} />
-            <p style={{ fontSize: '0.875rem' }}>No orders yet. Connect Supabase and run migrations to see live data.</p>
+            <p style={{ fontSize: '0.875rem' }}>No orders placed yet.</p>
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>

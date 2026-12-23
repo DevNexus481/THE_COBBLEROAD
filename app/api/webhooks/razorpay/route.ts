@@ -83,7 +83,8 @@ export async function POST(req: NextRequest) {
         const payment = payload.payload?.payment?.entity
         if (!payment) break
 
-        const { razorpay_order_id, id: razorpay_payment_id } = payment
+        const { order_id: razorpay_order_id, id: razorpay_payment_id } = payment
+        if (!razorpay_order_id) break
 
         // Find matching payment record
         const { data: paymentRecord } = await supabase
@@ -98,7 +99,32 @@ export async function POST(req: NextRequest) {
             status: 'captured',
           }).eq('id', paymentRecord.id)
 
-          await supabase.from('orders').update({ status: 'paid' }).eq('id', paymentRecord.order_id)
+          const { data: ord } = await supabase
+            .from('orders')
+            .select('status')
+            .eq('id', paymentRecord.order_id)
+            .single()
+
+          if (ord && ['payment_pending', 'pending'].includes(ord.status)) {
+            await supabase.from('orders').update({ status: 'paid' }).eq('id', paymentRecord.order_id)
+
+            const { data: orderItems } = await supabase
+              .from('order_items')
+              .select('variant_id, quantity')
+              .eq('order_id', paymentRecord.order_id)
+
+            for (const oi of orderItems ?? []) {
+              if (!oi.variant_id) continue
+              try {
+                await supabase.rpc('decrement_stock', {
+                  p_variant_id: oi.variant_id,
+                  p_quantity: oi.quantity,
+                })
+              } catch {
+                // Continue gracefully
+              }
+            }
+          }
         }
         break
       }

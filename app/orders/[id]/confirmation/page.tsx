@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
+import { getServerProfile } from '@/lib/auth'
+import { canAccessOrder, getAuthorizedGuestOrderIds } from '@/lib/orders/access'
 import { formatAmount } from '@/lib/currency'
 import { CheckCircle2, Package, ArrowRight } from 'lucide-react'
 
@@ -10,12 +12,16 @@ interface OrderConfirmationProps {
 
 export default async function OrderConfirmationPage({ params }: OrderConfirmationProps) {
   const { id } = await params
-  const supabase = await createClient()
+  const [profile, guestOrderIds] = await Promise.all([
+    getServerProfile(),
+    getAuthorizedGuestOrderIds(),
+  ])
+  const supabase = await createAdminClient()
 
   const { data: order, error } = await supabase
     .from('orders')
     .select(`
-      id, order_number, status, total_minor, currency, created_at,
+      id, user_id, order_number, status, total_minor, currency, created_at,
       shipping_address,
       order_items (
         id, product_name_snapshot, variant_colour_snapshot, quantity, unit_price_minor, currency, subtotal_minor, personalisation
@@ -25,6 +31,15 @@ export default async function OrderConfirmationPage({ params }: OrderConfirmatio
     .single()
 
   if (error || !order) notFound()
+
+  const allowed = canAccessOrder({
+    orderId: order.id,
+    orderUserId: order.user_id,
+    currentUserId: profile?.id ?? null,
+    isAdmin: profile?.role === 'admin',
+    authorizedGuestOrderIds: guestOrderIds,
+  })
+  if (!allowed) notFound()
 
   const shippingAddr = order.shipping_address as any
 

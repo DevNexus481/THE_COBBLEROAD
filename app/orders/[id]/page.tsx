@@ -13,7 +13,9 @@ import {
   Mail,
   ShieldCheck,
 } from 'lucide-react'
-import { isValidUUID } from '@/lib/products/fallback-data'
+import { isValidUUID } from '@/lib/utils'
+import { getServerProfile } from '@/lib/auth'
+import { canAccessOrder, getAuthorizedGuestOrderIds } from '@/lib/orders/access'
 
 interface OrderDetailsPageProps {
   params: Promise<{ id: string }>
@@ -78,13 +80,12 @@ export default async function OrderDetailsPage({ params }: OrderDetailsPageProps
   const { id } = await params
   if (!id) notFound()
 
-  // Authenticated client checks RLS first
-  const userSupabase = await createClient()
-  const {
-    data: { user },
-  } = await userSupabase.auth.getUser()
+  // Authenticated profile + guest capability cookie checks
+  const [profile, guestOrderIds] = await Promise.all([
+    getServerProfile(),
+    getAuthorizedGuestOrderIds(),
+  ])
 
-  // Admin client ensures order is reachable by capability token (UUID) or order_number
   const adminSupabase = await createAdminClient()
 
   let query = adminSupabase.from('orders').select(`
@@ -111,8 +112,15 @@ export default async function OrderDetailsPage({ params }: OrderDetailsPageProps
     notFound()
   }
 
-  // Security check: if order belongs to a user, make sure it's the owner or admin
-  if (order.user_id && user && order.user_id !== user.id) {
+  const allowed = canAccessOrder({
+    orderId: order.id,
+    orderUserId: order.user_id,
+    currentUserId: profile?.id ?? null,
+    isAdmin: profile?.role === 'admin',
+    authorizedGuestOrderIds: guestOrderIds,
+  })
+
+  if (!allowed) {
     notFound()
   }
 

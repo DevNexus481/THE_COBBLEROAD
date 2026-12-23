@@ -1,27 +1,20 @@
-'use client'
+import type { Metadata } from 'next'
+import { Mail, Phone, MapPin, Clock, MessageSquare } from 'lucide-react'
+import { getSiteSettings } from '@/lib/site-settings'
+import { ContactClient } from './ContactClient'
 
-import { useState } from 'react'
-import { Mail, Phone, MapPin, Clock, CheckCircle2, MessageSquare, Send } from 'lucide-react'
+export const dynamic = 'force-dynamic'
 
-export default function ContactPage() {
-  const [submitted, setSubmitted] = useState(false)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    subject: 'product_consultation',
-    message: '',
-  })
+export const metadata: Metadata = {
+  title: 'Contact Us — THE COBBLEROAD',
+  description: 'Reach THE COBBLEROAD atelier for leather consultations, order support, custom monogramming, or bespoke commissions.',
+}
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    setIsSubmitting(true)
-    setTimeout(() => {
-      setIsSubmitting(false)
-      setSubmitted(true)
-    }, 600)
-  }
+export default async function ContactPage() {
+  const settings = await getSiteSettings()
+  const contactEmail = settings.contactEmail || 'info@thecobbleroad.com'
+  const whatsappDisplay = settings.whatsappNumber || '+91 96545 72424'
+  const whatsappDigits = whatsappDisplay.replace(/[^0-9]/g, '') || '919654572424'
 
   return (
     <div style={{ backgroundColor: 'var(--colour-paper)', color: 'var(--colour-espresso)' }}>
@@ -41,7 +34,6 @@ export default function ContactPage() {
       {/* Main Grid */}
       <section className="container-site section-padding" style={{ maxWidth: '64rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '4rem', alignItems: 'start' }}>
-          
           {/* Left Column: Direct Contact & Locations */}
           <div>
             <span className="section-label" style={{ marginBottom: '0.75rem', display: 'inline-block' }}>Direct Inquiries</span>
@@ -57,10 +49,10 @@ export default function ContactPage() {
                 <div>
                   <h4 style={{ fontSize: '0.875rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>Electronic Mail</h4>
                   <p style={{ fontSize: '0.9375rem', color: 'var(--colour-charcoal)', opacity: 0.85, marginBottom: '0.25rem' }}>
-                    General & Orders: <a href="mailto:info@thecobbleroad.com" style={{ textDecoration: 'underline' }}>info@thecobbleroad.com</a>
+                    General &amp; Orders: <a href={`mailto:${contactEmail}`} style={{ textDecoration: 'underline' }}>{contactEmail}</a>
                   </p>
                   <p style={{ fontSize: '0.9375rem', color: 'var(--colour-charcoal)', opacity: 0.85, marginBottom: '0.25rem' }}>
-                    Export & Inquiries: <a href="mailto:thecobbleroadexport@gmail.com" style={{ textDecoration: 'underline' }}>thecobbleroadexport@gmail.com</a>
+                    Export &amp; Inquiries: <a href="mailto:thecobbleroadexport@gmail.com" style={{ textDecoration: 'underline' }}>thecobbleroadexport@gmail.com</a>
                   </p>
                   <p style={{ fontSize: '0.8125rem', opacity: 0.6 }}>Typically answered within 4 business hours.</p>
                 </div>
@@ -71,12 +63,12 @@ export default function ContactPage() {
                   <Phone size={18} strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h4 style={{ fontSize: '0.875rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>Direct Line & WhatsApp</h4>
+                  <h4 style={{ fontSize: '0.875rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>Direct Line &amp; WhatsApp</h4>
                   <p style={{ fontSize: '0.9375rem', color: 'var(--colour-charcoal)', opacity: 0.85, marginBottom: '0.25rem' }}>
-                    <a href="tel:+919654572424" style={{ textDecoration: 'none', color: 'inherit' }}>+91 96545 72424</a>
+                    <a href={`tel:+${whatsappDigits}`} style={{ textDecoration: 'none', color: 'inherit' }}>{whatsappDisplay}</a>
                   </p>
                   <a
-                    href="https://wa.me/919654572424?text=Hello%20THE%20COBBLEROAD,%20I%20have%20an%20inquiry%20regarding%20your%20leathercraft."
+                    href={`https://wa.me/${whatsappDigits}?text=Hello%20THE%20COBBLEROAD,%20I%20have%20an%20inquiry%20regarding%20your%20leathercraft.`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-secondary"
@@ -103,7 +95,7 @@ export default function ContactPage() {
                   <MapPin size={18} strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h4 style={{ fontSize: '0.875rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>Studio & Workshop</h4>
+                  <h4 style={{ fontSize: '0.875rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>Studio &amp; Workshop</h4>
                   <p style={{ fontSize: '0.9375rem', color: 'var(--colour-charcoal)', opacity: 0.85 }}>THE COBBLEROAD, Promenade Building, Golden-I Techzone 4, Greater Noida, UP 201306</p>
                   <p style={{ fontSize: '0.8125rem', opacity: 0.6 }}>Flagship showroom appointments available upon request.</p>
                 </div>
@@ -113,117 +105,7 @@ export default function ContactPage() {
 
           {/* Right Column: Interactive Form */}
           <div style={{ backgroundColor: 'var(--colour-parchment)', padding: '2.5rem 2rem', borderRadius: '2px', border: '1px solid var(--colour-border)' }}>
-            {submitted ? (
-              <div style={{ textAlign: 'center', padding: '3rem 1rem' }}>
-                <div style={{ width: '3.5rem', height: '3.5rem', margin: '0 auto 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', backgroundColor: 'rgba(74, 94, 66, 0.15)', color: 'var(--colour-olive)' }}>
-                  <CheckCircle2 size={32} />
-                </div>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.75rem', fontWeight: 400, marginBottom: '0.75rem' }}>Message Received</h3>
-                <p style={{ fontSize: '0.9375rem', lineHeight: 1.7, color: 'var(--colour-charcoal)', opacity: 0.85, marginBottom: '2rem' }}>
-                  Thank you for reaching out to THE COBBLEROAD. An artisan client specialist will review your inquiry and reply to <strong>{formData.email}</strong> within four business hours.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubmitted(false)
-                    setFormData({ name: '', email: '', phone: '', subject: 'product_consultation', message: '' })
-                  }}
-                  className="btn btn-secondary"
-                >
-                  Send Another Inquiry
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', fontWeight: 400, marginBottom: '0.25rem' }}>Send a Message</h3>
-                <p style={{ fontSize: '0.8125rem', opacity: 0.7, marginBottom: '1rem' }}>Please fill in the details below and we will connect with you promptly.</p>
-
-                <div>
-                  <label htmlFor="contact-name" style={{ display: 'block', fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, marginBottom: '0.375rem' }}>
-                    Full Name <span style={{ color: '#b91c1c' }}>*</span>
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="input-field"
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>
-                  <div>
-                    <label htmlFor="contact-email" style={{ display: 'block', fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, marginBottom: '0.375rem' }}>
-                      Email Address <span style={{ color: '#b91c1c' }}>*</span>
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="contact-phone" style={{ display: 'block', fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, marginBottom: '0.375rem' }}>
-                      Phone (Optional)
-                    </label>
-                    <input
-                      id="contact-phone"
-                      type="tel"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="contact-subject" style={{ display: 'block', fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, marginBottom: '0.375rem' }}>
-                    Inquiry Topic
-                  </label>
-                  <select
-                    id="contact-subject"
-                    value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="input-field"
-                    style={{ backgroundColor: 'white' }}
-                  >
-                    <option value="product_consultation">Product Consultation & Sizing</option>
-                    <option value="order_status">Existing Order & Shipping Inquiry</option>
-                    <option value="custom_monogramming">Custom Monogramming / Personalisation</option>
-                    <option value="corporate_gifting">Corporate / Bespoke Bulk Commissions</option>
-                    <option value="care_repairs">Leather Care, Buffing & Restoration</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="contact-message" style={{ display: 'block', fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, marginBottom: '0.375rem' }}>
-                    Your Message <span style={{ color: '#b91c1c' }}>*</span>
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    required
-                    rows={4}
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="input-field"
-                    style={{ resize: 'vertical' }}
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="btn btn-primary"
-                  style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', width: '100%', marginTop: '0.5rem' }}
-                >
-                  {isSubmitting ? 'Sending Dispatch...' : <>Send Message <Send size={15} /></>}
-                </button>
-              </form>
-            )}
+            <ContactClient />
           </div>
         </div>
       </section>

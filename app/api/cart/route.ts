@@ -21,10 +21,15 @@ function getOrCreateGuestSessionId(cookieStore: any): { sessionId: string; isNew
   return { sessionId: newId, isNew: true }
 }
 
-export async function GET(_req: NextRequest) {
+function getCurrencyFromCookies(cookieStore: any): 'INR' | 'USD' {
+  return cookieStore.get('cobleroad_currency')?.value === 'USD' ? 'USD' : 'INR'
+}
+
+export async function GET() {
   try {
     const cookieStore = await cookies()
     const { sessionId, isNew } = getOrCreateGuestSessionId(cookieStore)
+    const currency = getCurrencyFromCookies(cookieStore)
 
     // Check user authentication
     const userClient = await createClient()
@@ -34,11 +39,13 @@ export async function GET(_req: NextRequest) {
     const context = {
       userId: user?.id ?? null,
       guestSessionId: sessionId,
-      currency: 'INR' as const,
+      currency,
     }
 
     const cartRow = await getOrCreateCartRow(adminClient, context)
-    const validatedCart = cartRow ? await getValidatedCart(adminClient, cartRow.id) : null
+    const validatedCart = cartRow
+      ? await getValidatedCart(adminClient, cartRow.id, currency)
+      : null
 
     const res = NextResponse.json({
       cart: validatedCart,
@@ -74,6 +81,7 @@ export async function POST(req: NextRequest) {
 
     const cookieStore = await cookies()
     const { sessionId, isNew } = getOrCreateGuestSessionId(cookieStore)
+    const currency = getCurrencyFromCookies(cookieStore)
 
     const userClient = await createClient()
     const { data: { user } } = await userClient.auth.getUser()
@@ -82,7 +90,7 @@ export async function POST(req: NextRequest) {
     const context = {
       userId: user?.id ?? null,
       guestSessionId: sessionId,
-      currency: 'INR' as const,
+      currency,
     }
 
     const updatedCart = await addItemToServerCart(adminClient, context, {
@@ -123,6 +131,7 @@ export async function PATCH(req: NextRequest) {
 
     const cookieStore = await cookies()
     const { sessionId } = getOrCreateGuestSessionId(cookieStore)
+    const currency = getCurrencyFromCookies(cookieStore)
 
     const userClient = await createClient()
     const { data: { user } } = await userClient.auth.getUser()
@@ -131,7 +140,7 @@ export async function PATCH(req: NextRequest) {
     const context = {
       userId: user?.id ?? null,
       guestSessionId: sessionId,
-      currency: 'INR' as const,
+      currency,
     }
 
     const updatedCart = await updateLineQuantity(
@@ -156,6 +165,7 @@ export async function DELETE(req: NextRequest) {
 
     const cookieStore = await cookies()
     const { sessionId } = getOrCreateGuestSessionId(cookieStore)
+    const currency = getCurrencyFromCookies(cookieStore)
 
     const userClient = await createClient()
     const { data: { user } } = await userClient.auth.getUser()
@@ -164,7 +174,7 @@ export async function DELETE(req: NextRequest) {
     const context = {
       userId: user?.id ?? null,
       guestSessionId: sessionId,
-      currency: 'INR' as const,
+      currency,
     }
 
     if (clearAll) {

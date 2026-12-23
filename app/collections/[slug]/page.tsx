@@ -2,32 +2,11 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { getCollectionWithProducts } from '@/lib/products/queries'
-import { getProductsByCollection } from '@/lib/products/catalogue'
+import { getServerCurrency } from '@/lib/currency/server'
 import { ArrowLeft } from 'lucide-react'
 import { ProductGridCard } from '@/components/storefront/ProductGridCard'
 
-const COLLECTION_META: Record<string, { name: string; desc: string; image: string }> = {
-  'work-bags': {
-    name: 'Work Bags',
-    desc: 'Structured leather bags designed for the modern professional.',
-    image: '/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-cover.png',
-  },
-  'everyday-bags': {
-    name: 'Everyday Bags',
-    desc: 'Versatile leather companions for daily life.',
-    image: '/images/products/the-classic-leather-tote-bag/the-classic-leather-tote-bag-cover.png',
-  },
-  'travel-essentials': {
-    name: 'Travel Essentials',
-    desc: 'Travel with intention. Leather built for the journey.',
-    image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-cover.png',
-  },
-  'small-leather-goods': {
-    name: 'Small Leather Goods',
-    desc: 'Wallets, cases, sleeves, and everyday carry crafted in full-grain leather.',
-    image: '/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-cover.png',
-  },
-}
+export const dynamic = 'force-dynamic'
 
 interface CollectionPageProps {
   params: Promise<{ slug: string }>
@@ -35,46 +14,23 @@ interface CollectionPageProps {
 
 export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
   const { slug } = await params
-  const meta = COLLECTION_META[slug]
-  const name = meta?.name ?? slug.replace(/-/g, ' ')
+  const { collection } = await getCollectionWithProducts(slug)
+  const name = collection?.name ?? slug.replace(/-/g, ' ')
   return {
     title: `${name} — THE COBBLEROAD`,
-    description: meta?.desc ?? `Shop ${name} at THE COBBLEROAD.`,
+    description: collection?.description ?? `Shop ${name} at THE COBBLEROAD.`,
   }
 }
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
   const { slug } = await params
-  const { collection, products } = await getCollectionWithProducts(slug)
-  const meta = COLLECTION_META[slug]
+  const currency = await getServerCurrency()
+  const { collection, products: displayProducts } = await getCollectionWithProducts(slug, currency)
 
-  const realCatalogueProducts = getProductsByCollection(slug)
-  if (!collection && !meta && realCatalogueProducts.length === 0) notFound()
+  if (!collection) notFound()
 
-  const displayName = collection?.name ?? meta?.name ?? slug
-  const displayDesc = collection?.description ?? meta?.desc ?? ''
-  
-  const demoFallbackProducts = realCatalogueProducts.map((p) => ({
-    id: p.slug,
-    slug: p.slug,
-    name: p.name,
-    short_description: p.shortDescription,
-    is_featured: p.featured,
-    is_demo: true,
-    personalisable: p.personalisable,
-    primary_image: { id: p.slug, url: p.primaryImage, alt: p.name },
-    variants: p.variants.map((v, i) => ({
-      id: `${p.slug}-${i}`,
-      colour: v.colour,
-      colour_hex: v.colourHex,
-      image_url: v.imageUrl,
-      stock_quantity: 10,
-      prices: [{ id: `p-${p.slug}-${i}`, currency: 'INR', amount_minor: p.priceINR || 999900 }],
-    })),
-  }))
-
-  const displayProducts = products.length > 0 ? products : demoFallbackProducts
-  const isDemo = products.length === 0
+  const displayName = collection.name
+  const displayDesc = collection.description ?? ''
 
   return (
     <div style={{ backgroundColor: 'var(--colour-paper)' }}>
@@ -97,13 +53,6 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
       </div>
 
       <div className="container-site section-padding">
-        {isDemo && (
-          <div className="demo-notice" style={{ marginBottom: '2rem' }}>
-            <span>ℹ</span>
-            <span><strong>Demo collection.</strong> Connect Supabase to display live products.</span>
-          </div>
-        )}
-
         {displayProducts.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '4rem 0', opacity: 0.5 }}>
             <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem' }}>No products in this collection yet.</p>

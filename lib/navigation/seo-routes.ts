@@ -58,6 +58,7 @@ export const SEO_CATEGORY_MAP: Record<string, string> = {
 export const SEO_STATIC_MAP: Record<string, string> = {
   '/about-us-leather-the-cobbleroad-leather-bags-accessories': '/our-story',
   '/about-us': '/our-story',
+  '/about': '/our-story',
   '/contact-us': '/contact',
   '/contact': '/contact',
 }

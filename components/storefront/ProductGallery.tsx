@@ -34,9 +34,10 @@ export function ProductGallery({
   const [activeIndex, setActiveIndex] = useState(0)
   const [isZoomed, setIsZoomed] = useState(false)
 
-  // Ensure activeIndex is within range when images change (e.g. colour variant changed)
+  // Ensure activeIndex resets cleanly when images change (e.g. colour variant changed)
   useEffect(() => {
-    setActiveIndex(0)
+    const id = requestAnimationFrame(() => setActiveIndex(0))
+    return () => cancelAnimationFrame(id)
   }, [images])
 
   const validImages = images.filter((img) => Boolean(img?.url && img.url.trim().length > 0))

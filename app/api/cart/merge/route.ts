@@ -30,9 +30,11 @@ export async function POST(req: NextRequest) {
       // Body might be empty
     }
 
+    const cookieStore = await cookies()
+    const currency = cookieStore.get('cobleroad_currency')?.value === 'USD' ? 'USD' as const : 'INR' as const
+
     // Fall back to cookie
     if (!guestSessionId) {
-      const cookieStore = await cookies()
       const cookieVal = cookieStore.get(CART_CONFIG.GUEST_COOKIE_NAME)?.value
       if (cookieVal && isValidUuid(cookieVal)) {
         guestSessionId = cookieVal
@@ -43,21 +45,23 @@ export async function POST(req: NextRequest) {
 
     if (!guestSessionId) {
       // No guest cart to merge — return user's account cart
-      const userCartRow = await getOrCreateCartRow(adminClient, { userId: user.id })
-      const validatedCart = userCartRow ? await getValidatedCart(adminClient, userCartRow.id) : null
+      const userCartRow = await getOrCreateCartRow(adminClient, { userId: user.id, currency })
+      const validatedCart = userCartRow ? await getValidatedCart(adminClient, userCartRow.id, currency) : null
       return NextResponse.json({ cart: validatedCart, mergedCount: 0, warnings: [] })
     }
 
-    const result = await mergeGuestCartIntoUserCart(adminClient, user.id, guestSessionId)
+    const result = await mergeGuestCartIntoUserCart(adminClient, user.id, guestSessionId, currency)
+    const newGuestId = crypto.randomUUID()
 
     const res = NextResponse.json({
       cart: result.cart,
       mergedCount: result.mergedLineCount,
       warnings: result.warnings,
+      guestSessionId: newGuestId,
     })
 
     // Establish fresh guest ID so subsequent logout starts clean
-    res.cookies.set(CART_CONFIG.GUEST_COOKIE_NAME, crypto.randomUUID(), {
+    res.cookies.set(CART_CONFIG.GUEST_COOKIE_NAME, newGuestId, {
       httpOnly: true,
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',

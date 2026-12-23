@@ -3,6 +3,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, ShieldCheck, Flame, Sparkles, Check, Clock } from 'lucide-react'
 import { MonogramStudioInteractive } from '@/components/storefront/MonogramStudioInteractive'
+import { getPublishedProducts } from '@/lib/products/queries'
+import { getServerCurrency } from '@/lib/currency/server'
+import { formatAmount, calculateProductPrice } from '@/lib/currency'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Complimentary Personalisation & Monogramming — THE COBBLEROAD',
@@ -10,7 +15,29 @@ export const metadata: Metadata = {
     'Artisanal hot-stamped monogramming on THE COBBLEROAD genuine leather goods. Hand-set using solid brass typographic dies heated to 120°C at our New Delhi atelier.',
 }
 
-export default function PersonalisationPage() {
+export default async function PersonalisationPage() {
+  const currency = await getServerCurrency()
+  const { products: liveProducts } = await getPublishedProducts({ limit: 16, currency })
+  const eligibleProducts = liveProducts
+    .filter((p) => p.personalisation?.enabled !== false)
+    .slice(0, 4)
+    .map((p) => {
+      const prices = p.variants[0]?.prices ?? []
+      const exact = prices.find((pr) => pr.currency === currency)
+      const inr = prices.find((pr) => pr.currency === 'INR') || prices[0]
+      const priceMinor = exact
+        ? exact.amount_minor
+        : inr
+          ? calculateProductPrice(inr.amount_minor, currency)
+          : 0
+      return {
+        slug: p.slug,
+        name: p.name,
+        price: priceMinor > 0 ? formatAmount(priceMinor, currency) : 'View Piece',
+        image: p.primary_image?.url || p.variants[0]?.image_url || '',
+        desc: p.short_description || 'Handcrafted full-grain leather eligible for complimentary monogramming.',
+      }
+    })
   const finishes = [
     {
       title: '24K Gold Foil Leaf',
@@ -62,41 +89,6 @@ export default function PersonalisationPage() {
       category: 'Passport Covers & Folios',
       placement: 'Lower right quadrant of the exterior cover, aligned with perimeter saddle-stitching.',
       specs: 'Up to 3 letters (e.g. C · R)',
-    },
-  ]
-
-  const eligibleProducts = [
-    {
-      slug: '2pack-laptop-bag-convertible',
-      name: '2Pack Convertible Laptop Bag',
-      category: 'Work Bags',
-      price: '₹15,999',
-      image: '/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-cover.png',
-      desc: 'Dual-purpose convertible laptop bag transforming between briefcase and backpack.',
-    },
-    {
-      slug: 'the-cobbleroad-leather-duffle-bag',
-      name: 'The Cobbleroad Heritage Duffle Bag',
-      category: 'Travel Essentials',
-      price: '₹18,499',
-      image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-cover.png',
-      desc: 'Heritage travel weekender with reinforced base and clochette tag.',
-    },
-    {
-      slug: 'the-classic-leather-tote-bag',
-      name: 'The Classic Leather Tote Bag',
-      category: 'Everyday Bags',
-      price: '₹11,999',
-      image: '/images/products/the-classic-leather-tote-bag/the-classic-leather-tote-bag-cover.png',
-      desc: 'Generous structured tote with substantial rolled leather handles.',
-    },
-    {
-      slug: 'the-leather-bifold-wallet',
-      name: 'The Artisan Leather Bifold Wallet',
-      category: 'Small Leather Goods',
-      price: '₹3,299',
-      image: '/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-cover.png',
-      desc: 'Hand-stitched full-grain leather bifold for daily currency and cards.',
     },
   ]
 
@@ -427,7 +419,7 @@ export default function PersonalisationPage() {
                   </span>
                 </div>
                 <span style={{ fontSize: '0.625rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--colour-charcoal)', opacity: 0.6, marginBottom: '0.25rem' }}>
-                  {p.category}
+                  Eligible Piece
                 </span>
                 <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.0625rem', fontWeight: 400, color: 'var(--colour-espresso)', marginBottom: '0.5rem' }}>
                   {p.name}

@@ -3,7 +3,7 @@
 import { requireAdmin } from '@/lib/auth'
 import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { logAdminAudit } from '@/lib/admin/audit'
 
 export interface CreateProductInput {
   name: string
@@ -14,6 +14,7 @@ export interface CreateProductInput {
   status: 'draft' | 'published'
   isFeatured: boolean
   priceInr: number // rupees (e.g. 14999)
+  priceUsd?: number // optional USD (e.g. 180)
   colour: string // e.g. "Cognac"
   stockQuantity: number
   sku: string
@@ -27,7 +28,7 @@ export interface CreateProductInput {
 }
 
 export async function createProductAction(formData: CreateProductInput) {
-  await requireAdmin()
+  const admin = await requireAdmin()
   const supabase = await createAdminClient()
 
   const cleanSlug = formData.slug
@@ -40,14 +41,20 @@ export async function createProductAction(formData: CreateProductInput) {
     return { error: 'Product name and slug are required.' }
   }
 
-  // 1. Insert product
   const personalisation = formData.personalisationEnabled
     ? {
         enabled: true,
         label: 'Complimentary Monogramming',
         max_chars: formData.personalisationMaxChars || 3,
-        allowed_pattern: '^[A-Za-z]{1,3}$',
-        styles: ['blind', 'gold'],
+        allowed_pattern: '^[A-Z0-9]{1,3}$',
+        styles: ['blind', 'gold', 'silver'],
+        placement: {
+          x_percent: 50,
+          y_percent: 68,
+          scale: 1.0,
+          rotation_deg: 0,
+          max_width_percent: 55,
+        },
       }
     : null
 
@@ -76,7 +83,6 @@ export async function createProductAction(formData: CreateProductInput) {
 
   const productId = product.id
 
-  // 2. Link collection if selected
   if (formData.collectionId) {
     await supabase.from('product_collections').insert({
       product_id: productId,
@@ -84,7 +90,6 @@ export async function createProductAction(formData: CreateProductInput) {
     })
   }
 
-  // 3. Insert primary variant
   const cleanSku = formData.sku.trim() || `CBR-${cleanSlug.slice(0, 4).toUpperCase()}-${Date.now().toString().slice(-4)}`
   const { data: variant, error: variantError } = await supabase
     .from('product_variants')
@@ -92,8 +97,11 @@ export async function createProductAction(formData: CreateProductInput) {
       product_id: productId,
       sku: cleanSku,
       colour: formData.colour.trim() || 'Cognac',
+      colour_hex: '#9A633F',
       stock_quantity: Math.max(0, formData.stockQuantity),
       allow_backorder: false,
+      is_active: true,
+      personalisation_enabled: formData.personalisationEnabled,
     })
     .select('id')
     .single()
@@ -102,7 +110,6 @@ export async function createProductAction(formData: CreateProductInput) {
     console.error('Failed to create variant:', variantError)
   }
 
-  // 4. Insert price in minor units (paise)
   const amountMinor = Math.round(Number(formData.priceInr) * 100)
   if (variant?.id && amountMinor > 0) {
     await supabase.from('product_prices').insert({
@@ -111,31 +118,54 @@ export async function createProductAction(formData: CreateProductInput) {
       currency: 'INR',
       amount_minor: amountMinor,
     })
+
+    if (formData.priceUsd && Number(formData.priceUsd) > 0) {
+      await supabase.from('product_prices').insert({
+        product_id: productId,
+        variant_id: variant.id,
+        currency: 'USD',
+        amount_minor: Math.round(Number(formData.priceUsd) * 100),
+      })
+    }
   }
 
-  // 5. Insert images
-  const primaryUrl = formData.imageUrl.trim() || '/images/hero/hero-briefcase.jpg'
-  await supabase.from('product_images').insert({
-    product_id: productId,
-    url: primaryUrl,
-    alt: formData.name.trim(),
-    sort_order: 0,
-  })
+  const primaryUrl = formData.imageUrl.trim()
+  if (primaryUrl) {
+    await supabase.from('product_images').insert({
+      product_id: productId,
+      variant_id: variant?.id ?? null,
+      url: primaryUrl,
+      alt: formData.name.trim(),
+      sort_order: 1,
+      is_primary: true,
+      status: 'approved',
+    })
+  }
 
   if (formData.secondaryImageUrl?.trim()) {
     await supabase.from('product_images').insert({
       product_id: productId,
+      variant_id: null,
       url: formData.secondaryImageUrl.trim(),
       alt: `${formData.name.trim()} alternate view`,
-      sort_order: 1,
+      sort_order: 2,
+      is_primary: false,
+      status: 'approved',
     })
   }
 
-  // Revalidate store catalogue
+  await logAdminAudit(supabase, {
+    adminId: admin.id,
+    action: 'create_product',
+    resource: 'products',
+    resourceId: productId,
+    details: { slug: product.slug, name: formData.name.trim(), status: formData.status },
+  })
+
   revalidatePath('/shop')
   revalidatePath('/collections')
   revalidatePath('/admin/products')
   revalidatePath('/')
 
-  return { success: true, slug: product.slug }
+  return { success: true, slug: product.slug, id: productId }
 }

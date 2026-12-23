@@ -2,12 +2,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getPublishedProducts } from '@/lib/products/queries'
-import type { CurrencyCode } from '@/types'
+import { getServerCurrency } from '@/lib/currency/server'
 import { Search, Package } from 'lucide-react'
 import { ShopFilterControls } from '@/components/storefront/ShopFilterControls'
 import { ProductGridCard } from '@/components/storefront/ProductGridCard'
-import { REAL_PRODUCTS } from '@/lib/products/catalogue'
 import { getContextRecommendationChips, findCategoryNode } from '@/lib/navigation/taxonomy'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Shop All Leather Bags & Accessories',
@@ -32,20 +33,6 @@ const SORT_OPTIONS = [
   { value: 'price_desc', label: 'Price: High to Low' },
 ]
 
-// Demo fallback — all real products from BAG AND LUGGAGE catalogue
-const DEMO_PRODUCTS = REAL_PRODUCTS.map((p) => ({
-  slug: p.slug,
-  name: p.name,
-  desc: p.shortDescription,
-  price: p.priceINR,
-  image: p.primaryImage,
-  personalisable: p.personalisable,
-  colours: p.variants.map((v) => v.colour),
-  colourHexes: p.variants.map((v) => v.colourHex),
-  variantImages: p.variants.map((v) => v.imageUrl),
-  collections: p.collections,
-}))
-
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const params = await searchParams
   const categoryFilter = params.category ?? ''
@@ -59,7 +46,6 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   // Context-aware recommendation chips & taxonomy lookup
   const { parentTitle, currentTitle, chips } = getContextRecommendationChips(categoryFilter)
   const categoryNode = findCategoryNode(categoryFilter)
-  const activeKeywords = categoryNode.current?.keywords ?? categoryNode.parent?.keywords ?? []
 
   const isAeiou =
     categoryFilter === 'aeiou' ||
@@ -68,72 +54,21 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     categoryNode.parent?.slug === 'aeiou' ||
     collectionFilter === 'aeiou'
 
-  // Effective filter lookup against synced Supabase collections & search
+  // Effective filter lookup against live Supabase collections & search
   const effectiveCollection = collectionFilter || categoryFilter || undefined
 
-  const { products, total, error } = await getPublishedProducts({
+  const currency = await getServerCurrency()
+  const { products, total } = await getPublishedProducts({
     search: query || undefined,
     collectionSlug: effectiveCollection,
     sortBy,
-    currency: 'INR',
+    currency,
     limit,
     offset,
   })
 
-  const isConfigured = error !== 'supabase_not_configured'
-
-  // Filter demo fallback if active
-  let filteredDemo = DEMO_PRODUCTS
-  if (isAeiou) {
-    // AEIOU section: nocturnal artifacts showcase message
-    filteredDemo = []
-  } else if (categoryFilter || collectionFilter) {
-    const targetFilter = (categoryFilter || collectionFilter).toLowerCase()
-    const kws = activeKeywords.map((k) => k.toLowerCase())
-    const matches = DEMO_PRODUCTS.filter((p) => {
-      // 1. Direct collection / category slug match
-      if (p.collections && p.collections.some((c) => c.toLowerCase() === targetFilter)) {
-        return true
-      }
-      // 2. Keyword fallback match
-      if (kws.length > 0) {
-        const target = `${p.slug} ${p.name} ${p.desc}`.toLowerCase()
-        return kws.some((kw) => target.includes(kw))
-      }
-      return false
-    })
-    filteredDemo = matches
-  }
-
-  if (query) {
-    const qLower = query.toLowerCase()
-    filteredDemo = filteredDemo.filter((p) =>
-      `${p.slug} ${p.name} ${p.desc}`.toLowerCase().includes(qLower)
-    )
-  }
-
-  const rawProducts = isConfigured && products.length > 0 ? products : filteredDemo.map((p, idx) => ({
-    id: p.slug,
-    slug: p.slug,
-    name: p.name,
-    short_description: p.desc,
-    status: 'published' as const,
-    is_featured: idx < 6,
-    is_demo: false,
-    personalisation: p.personalisable ? { enabled: true, label: 'Add initials', max_chars: 3, allowed_pattern: null, styles: [] } : null,
-    primary_image: { id: p.slug, product_id: p.slug, url: p.image, alt: p.name, sort_order: 0, created_at: '' },
-    variants: p.colours.map((col, vi) => ({
-      id: `${p.slug}-${vi}`,
-      colour: col,
-      colour_hex: p.colourHexes?.[vi] ?? null,
-      image_url: p.variantImages?.[vi] ?? p.image,
-      stock_quantity: 10,
-      prices: [{ id: `${p.slug}-${vi}-inr`, product_id: p.slug, variant_id: `${p.slug}-${vi}`, currency: 'INR' as CurrencyCode, amount_minor: p.price, created_at: '' }],
-    })),
-  }))
-
-  const displayProducts = rawProducts
-  const totalPages = Math.ceil((isConfigured && products.length > 0 ? total : filteredDemo.length) / limit)
+  const displayProducts = products
+  const totalPages = Math.ceil(total / limit)
 
   return (
     <div
@@ -314,9 +249,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                 fontWeight: 500,
               }}
             >
-              {isConfigured && products.length > 0
-                ? `${total} piece${total !== 1 ? 's' : ''}`
-                : `${displayProducts.length} piece${displayProducts.length !== 1 ? 's' : ''}`}
+              {`${total} piece${total !== 1 ? 's' : ''}`}
             </span>
           </div>
 
@@ -328,17 +261,6 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             currentQuery={query}
           />
         </div>
-
-        {/* Demo notice */}
-        {!isConfigured && (
-          <div className="demo-notice" style={{ marginBottom: '2rem' }}>
-            <span>ℹ</span>
-            <span>
-              <strong>Supabase not configured.</strong> Showing demo catalogue. Connect Supabase
-              and run migrations to display live products.
-            </span>
-          </div>
-        )}
 
         {/* Product grid */}
         {displayProducts.length === 0 ? (

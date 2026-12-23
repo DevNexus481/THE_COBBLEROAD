@@ -9,7 +9,9 @@ import { Marquee } from '@/components/ui/marquee'
 import { AmbientHeroSpotlight } from '@/components/ui/spotlight'
 import { ScrollReveal } from '@/components/ui/scroll-reveal'
 import { getPublishedProducts } from '@/lib/products/queries'
-import { FEATURED_PRODUCTS } from '@/lib/products/catalogue'
+import { getServerCurrency } from '@/lib/currency/server'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'THE COBBLEROAD — Premium Genuine Leather Bags & Accessories',
@@ -41,39 +43,20 @@ const TRUST_ITEMS = [
 ]
 
 export default async function HomePage() {
-  const { products: liveProducts } = await getPublishedProducts({ limit: 24 })
-  const hasLive = liveProducts && liveProducts.length >= 18
+  const currency = await getServerCurrency()
+  const { products: liveProducts } = await getPublishedProducts({ limit: 18, currency })
 
-  const featuredItems = hasLive
-    ? liveProducts.map((p) => ({
-      id: p.id,
-      slug: p.slug,
-      name: p.name,
-      desc: p.short_description,
-      isNew: p.is_featured,
-      isDemo: Boolean(p.is_demo),
-      personalisable: Boolean(p.personalisation?.enabled),
-      primaryImage: p.primary_image ?? null,
-      variants: p.variants as any,
-    }))
-    : FEATURED_PRODUCTS.map((p, i) => ({
-      id: p.slug,
-      slug: p.slug,
-      name: p.name,
-      desc: p.shortDescription,
-      isNew: p.featured,
-      isDemo: false,
-      personalisable: p.personalisable,
-      primaryImage: { id: `${p.slug}-img`, url: p.primaryImage, alt: p.name },
-      variants: p.variants.map((v, vi) => ({
-        id: `${p.slug}-${v.sku}`,
-        colour: v.colour,
-        colour_hex: v.colourHex,
-        image_url: v.imageUrl,
-        stock_quantity: 10,
-        prices: [{ id: `price-${i}-${vi}`, currency: 'INR' as const, amount_minor: p.priceINR }],
-      })),
-    }))
+  const featuredItems = liveProducts.map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    desc: p.short_description,
+    isNew: p.is_featured,
+    isDemo: Boolean(p.is_demo),
+    personalisable: Boolean(p.personalisation?.enabled),
+    primaryImage: p.primary_image ?? null,
+    variants: p.variants as any,
+  }))
 
   // 3 rows before craft section (3 cols x 3 rows = 9 products)
   const firstNine = featuredItems.slice(0, 9)

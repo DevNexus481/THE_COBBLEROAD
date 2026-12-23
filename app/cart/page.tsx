@@ -73,8 +73,9 @@ export default function CartPage() {
     )
   }
 
-  const shippingThresholdMinor = 299900 // ₹2,999 free shipping threshold
-  const shippingMinor = subtotalMinor >= shippingThresholdMinor ? 0 : 15000 // ₹150 flat rate
+  const isUsd = currency === 'USD'
+  const shippingThresholdMinor = isUsd ? 20000 : 299900 // $200 or ₹2,999
+  const shippingMinor = subtotalMinor >= shippingThresholdMinor ? 0 : (isUsd ? 2500 : 15000)
   const totalMinor = subtotalMinor + shippingMinor
 
   return (
@@ -465,7 +466,7 @@ export default function CartPage() {
                 marginBottom: '1rem',
               }}
             >
-              <span>Total (INR)</span>
+              <span>Total ({currency})</span>
               <span>{formatAmount(totalMinor, currency)}</span>
             </div>
 

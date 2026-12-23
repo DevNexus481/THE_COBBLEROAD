@@ -1,6 +1,6 @@
 'use client'
 
-export function ThemeToggle(_props?: { variant?: 'icon' | 'row'; className?: string }) {
+export function ThemeToggle() {
   return null
 }
 

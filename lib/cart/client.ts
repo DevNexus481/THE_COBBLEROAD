@@ -88,7 +88,7 @@ export async function clearRemoteCart(): Promise<boolean> {
 
 export async function mergeGuestCartServer(
   guestSessionId?: string | null
-): Promise<{ cart: ValidatedCart; warnings: string[] } | null> {
+): Promise<{ cart: ValidatedCart; warnings: string[]; guestSessionId?: string } | null> {
   try {
     const res = await fetch('/api/cart/merge', {
       method: 'POST',

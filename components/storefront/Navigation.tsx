@@ -6,16 +6,17 @@ import { Menu, X, Search, ShoppingBag, User, Package, ChevronDown } from 'lucide
 import { useCart } from './CartProvider'
 import { QuickSearchModal } from './QuickSearchModal'
 import { NAV_TAXONOMY } from '@/lib/navigation/taxonomy'
+import type { PublicSiteSettings } from '@/lib/site-settings'
 
 export const MAIN_NAV_ITEMS = NAV_TAXONOMY
 
-const ANNOUNCEMENT_ITEMS = [
+const DEFAULT_ANNOUNCEMENT_ITEMS = [
   'Complimentary Personalisation on Selected Products',
-  'Free Shipping on Orders Above \u20B95,000',
+  'Free Shipping on Orders Above ₹2,999',
   'Crafted for a Lifetime',
 ]
 
-export function Navigation() {
+export function Navigation({ siteSettings }: { siteSettings?: PublicSiteSettings }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [searchModalOpen, setSearchModalOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -25,6 +26,11 @@ export function Navigation() {
   const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({})
   const { itemCount, toggleCart, currency, setCurrency } = useCart()
 
+  const announcementEnabled = siteSettings?.announcementEnabled !== false
+  const announcementItems = siteSettings?.announcementText
+    ? [siteSettings.announcementText, DEFAULT_ANNOUNCEMENT_ITEMS[1], DEFAULT_ANNOUNCEMENT_ITEMS[2]]
+    : DEFAULT_ANNOUNCEMENT_ITEMS
+
   function toggleMobileAccordion(label: string) {
     setMobileExpanded((prev) => ({
       ...prev,
@@ -33,22 +39,30 @@ export function Navigation() {
   }
 
   useEffect(() => {
-    try {
-      const isDismissed = localStorage.getItem('cobleroad-dismiss-announcement')
-      if (!isDismissed) setShowAnnouncement(true)
-    } catch {
-      setShowAnnouncement(true)
+    if (!announcementEnabled) return
+    let active = true
+    queueMicrotask(() => {
+      if (!active) return
+      try {
+        const isDismissed = localStorage.getItem('cobleroad-dismiss-announcement')
+        if (!isDismissed) setShowAnnouncement(true)
+      } catch {
+        setShowAnnouncement(true)
+      }
+    })
+    return () => {
+      active = false
     }
-  }, [])
+  }, [announcementEnabled])
 
   // Cycle single announcement on mobile
   useEffect(() => {
-    if (!showAnnouncement) return
+    if (!showAnnouncement || !announcementEnabled) return
     const timer = setInterval(() => {
-      setAnnouncementIndex((i) => (i + 1) % ANNOUNCEMENT_ITEMS.length)
+      setAnnouncementIndex((i) => (i + 1) % announcementItems.length)
     }, 3500)
     return () => clearInterval(timer)
-  }, [showAnnouncement])
+  }, [showAnnouncement, announcementEnabled, announcementItems.length])
 
   function handleDismissAnnouncement() {
     setShowAnnouncement(false)
@@ -71,12 +85,12 @@ export function Navigation() {
   return (
     <>
       {/* 3-column Announcement bar */}
-      {showAnnouncement && (
+      {announcementEnabled && showAnnouncement && (
         <div className="announcement-bar" role="banner" aria-label="Site announcement">
           <div className="announcement-inner">
             {/* Desktop 3-col */}
             <div className="announcement-3col">
-              {ANNOUNCEMENT_ITEMS.map((item, i) => (
+              {announcementItems.map((item, i) => (
                 <div key={i} className="announcement-col">
                   <Package size={11} strokeWidth={1.5} aria-hidden="true" />
                   <span>{item}</span>
@@ -85,7 +99,7 @@ export function Navigation() {
             </div>
             {/* Mobile single cycling */}
             <div className="announcement-3col-single">
-              <span className="announcement-text">{ANNOUNCEMENT_ITEMS[announcementIndex]}</span>
+              <span className="announcement-text">{announcementItems[announcementIndex]}</span>
             </div>
             <button
               type="button"

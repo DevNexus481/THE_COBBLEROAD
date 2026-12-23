@@ -4,6 +4,8 @@ import Image from 'next/image'
 import { ArrowRight } from 'lucide-react'
 import { getCollections } from '@/lib/products/queries'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Collections — Leather Bags & Accessories',
   description: 'Browse THE COBBLEROAD collections: Work Bags, Everyday Bags, Travel Essentials, and Small Leather Goods.',
@@ -16,37 +18,10 @@ const CORE_COLLECTION_SLUGS = new Set([
   'small-leather-goods',
 ])
 
-const FALLBACK_COLLECTIONS = [
-  {
-    slug: 'work-bags',
-    name: 'Work Bags',
-    description: 'Structured leather for the considered professional.',
-    image: '/images/products/2pack-laptop-bag-convertible/2pack-laptop-bag-convertible-cover.png',
-  },
-  {
-    slug: 'everyday-bags',
-    name: 'Everyday Bags',
-    description: 'Versatile companions for daily life.',
-    image: '/images/products/the-classic-leather-tote-bag/the-classic-leather-tote-bag-cover.png',
-  },
-  {
-    slug: 'travel-essentials',
-    name: 'Travel Essentials',
-    description: 'Travel with intention. Leather built for the journey.',
-    image: '/images/products/the-cobbleroad-leather-duffle-bag/the-cobbleroad-leather-duffle-bag-cover.png',
-  },
-  {
-    slug: 'small-leather-goods',
-    name: 'Small Leather Goods',
-    description: 'Wallets, cases, sleeves, and everyday carry crafted in full-grain leather.',
-    image: '/images/products/the-leather-bifold-wallet/the-leather-bifold-wallet-cover.png',
-  },
-]
-
 export default async function CollectionsPage() {
   const collections = await getCollections()
   const coreCollections = collections.filter((c) => CORE_COLLECTION_SLUGS.has(c.slug))
-  const displayCollections = coreCollections.length > 0 ? coreCollections : FALLBACK_COLLECTIONS
+  const displayCollections = coreCollections.length > 0 ? coreCollections : collections
 
   return (
     <div style={{ backgroundColor: 'var(--colour-paper)' }}>

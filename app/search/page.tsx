@@ -2,9 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
 import { getPublishedProducts } from '@/lib/products/queries'
-import { REAL_PRODUCTS } from '@/lib/products/catalogue'
-import { formatAmount } from '@/lib/currency'
+import { getServerCurrency } from '@/lib/currency/server'
+import { formatAmount, calculateProductPrice } from '@/lib/currency'
 import { Search as SearchIcon } from 'lucide-react'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Search Catalogue — THE COBBLEROAD',
@@ -29,71 +31,13 @@ const POPULAR_SEARCHES = [
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const params = await searchParams
   const query = (params.q ?? '').trim()
+  const currency = await getServerCurrency()
 
-  const { products } = await getPublishedProducts({
+  const { products: displayProducts } = await getPublishedProducts({
     search: query || undefined,
-    currency: 'INR',
+    currency,
     limit: 24,
   })
-
-  let displayProducts = products
-  if (displayProducts.length === 0) {
-    const qLower = query.toLowerCase()
-    const matches = REAL_PRODUCTS.filter((p) =>
-      !query ||
-      p.name.toLowerCase().includes(qLower) ||
-      p.shortDescription.toLowerCase().includes(qLower) ||
-      p.description.toLowerCase().includes(qLower) ||
-      p.material.toLowerCase().includes(qLower) ||
-      p.collections.some((c) => c.toLowerCase().includes(qLower))
-    )
-
-    displayProducts = matches.map((p) => ({
-      id: p.slug,
-      slug: p.slug,
-      name: p.name,
-      short_description: p.shortDescription,
-      status: 'published' as const,
-      is_featured: p.featured,
-      is_demo: true,
-      personalisation: p.personalisable
-        ? {
-            enabled: true,
-            label: 'Complimentary Monogram',
-            max_chars: 3,
-            allowed_pattern: '^[A-Z]{1,3}$',
-          }
-        : null,
-      primary_image: {
-        id: `img-${p.slug}`,
-        product_id: p.slug,
-        variant_id: null,
-        url: p.primaryImage,
-        alt: p.name,
-        sort_order: 1,
-        is_primary: true,
-        status: 'approved' as const,
-        created_at: new Date().toISOString(),
-      },
-      variants: p.variants.map((v, i) => ({
-        id: `${p.slug}-${i}`,
-        colour: v.colour,
-        colour_hex: v.colourHex,
-        image_url: v.imageUrl,
-        stock_quantity: 10,
-        prices: [
-          {
-            id: `pr-${p.slug}-${i}`,
-            product_id: p.slug,
-            variant_id: `${p.slug}-${i}`,
-            currency: 'INR' as const,
-            amount_minor: p.priceINR || 999900,
-            created_at: new Date().toISOString(),
-          },
-        ],
-      })),
-    }))
-  }
 
   return (
     <div style={{ backgroundColor: 'var(--colour-paper)', minHeight: '80vh' }}>
@@ -187,8 +131,14 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         {displayProducts.length > 0 ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '2.5rem' }}>
             {displayProducts.map((product) => {
-              const firstVariant = product.variants[0]
-              const price = firstVariant?.prices[0]
+              const prices = product.variants[0]?.prices ?? []
+              const exact = prices.find((pr) => pr.currency === currency)
+              const inr = prices.find((pr) => pr.currency === 'INR') || prices[0]
+              const priceMinor = exact
+                ? exact.amount_minor
+                : inr
+                  ? calculateProductPrice(inr.amount_minor, currency)
+                  : 0
               const image = product.primary_image
 
               return (
@@ -217,9 +167,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                     {product.short_description}
                   </p>
                   <div>
-                    {price ? (
+                    {priceMinor > 0 ? (
                       <span style={{ fontSize: '0.9375rem', fontWeight: 500 }}>
-                        {formatAmount(price.amount_minor, price.currency)}
+                        {formatAmount(priceMinor, currency)}
                       </span>
                     ) : (
                       <span style={{ fontSize: '0.8125rem', opacity: 0.5 }}>View details</span>

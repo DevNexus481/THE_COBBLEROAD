@@ -2,14 +2,11 @@
 
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import Image from 'next/image'
 import { createProductAction, type CreateProductInput } from './actions'
-import { createClient } from '@/lib/supabase/client'
 import {
   AlertCircle,
   Check,
   Loader2,
-  UploadCloud,
   ChevronDown,
   ChevronUp,
   Sparkles,
@@ -21,19 +18,6 @@ interface CollectionOption {
   name: string
   slug: string
 }
-
-const PRESET_IMAGES = [
-  { label: 'Briefcase', url: '/images/hero/hero-briefcase.jpg' },
-  { label: 'Backpack', url: '/images/products/backpack-tan.jpg' },
-  { label: 'Tote', url: '/images/products/tote-espresso.jpg' },
-  { label: 'Messenger', url: '/images/products/messenger-cognac.jpg' },
-  { label: 'Duffle', url: '/images/products/duffle-travel.jpg' },
-  { label: 'Weekender', url: '/images/products/weekender.jpg' },
-  { label: 'Laptop Bag', url: '/images/products/laptop-bag.jpg' },
-  { label: 'Slim Wallet', url: '/images/products/wallet-slim.jpg' },
-  { label: 'Cardholder', url: '/images/products/cardholder.jpg' },
-  { label: 'Passport', url: '/images/products/passport-holder.jpg' },
-]
 
 export function NewProductForm({ collections }: { collections: CollectionOption[] }) {
   const router = useRouter()
@@ -48,23 +32,24 @@ export function NewProductForm({ collections }: { collections: CollectionOption[
   const [name, setName] = useState('')
   const [collectionId, setCollectionId] = useState(collections[0]?.id || '')
   const [priceInr, setPriceInr] = useState('12999')
+  const [priceUsd, setPriceUsd] = useState('')
   const [stockQuantity, setStockQuantity] = useState('10')
   const [colour, setColour] = useState('Cognac')
   const [shortDescription, setShortDescription] = useState('')
-  const [imageUrl, setImageUrl] = useState('/images/hero/hero-briefcase.jpg')
+  const [imageUrl, setImageUrl] = useState('')
   const [personalisationEnabled, setPersonalisationEnabled] = useState(true)
 
   // Advanced / Optional Settings (Pre-filled automatically)
   const [slug, setSlug] = useState('')
   const [sku, setSku] = useState('')
   const [status, setStatus] = useState<'draft' | 'published'>('published')
-  const [isFeatured, setIsFeatured] = useState(true)
+  const [isFeatured] = useState(true)
   const [description, setDescription] = useState('')
-  const [materialDescription, setMaterialDescription] = useState(
+  const [materialDescription] = useState(
     'Full-grain vegetable-tanned bovine leather with solid antique brass hardware.'
   )
-  const [dimensionsCm, setDimensionsCm] = useState('40cm × 29cm × 8cm')
-  const [personalisationMaxChars, setPersonalisationMaxChars] = useState('3')
+  const [dimensionsCm] = useState('40cm × 29cm × 8cm')
+  const [personalisationMaxChars] = useState('3')
 
   function handleNameChange(val: string) {
     setName(val)
@@ -76,7 +61,7 @@ export function NewProductForm({ collections }: { collections: CollectionOption[
     setSku(`CBR-${generatedSlug.slice(0, 4).toUpperCase()}-001`)
   }
 
-  // Handle Photo Upload from phone or computer
+  // Handle Photo Upload via Admin Upload API -> Supabase Storage
   async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
@@ -85,26 +70,17 @@ export function NewProductForm({ collections }: { collections: CollectionOption[
     setError(null)
 
     try {
-      const supabase = createClient()
-      const cleanFileName = file.name.replace(/[^a-zA-Z0-9.]/g, '_')
-      const filePath = `products/${Date.now()}-${cleanFileName}`
-
-      const { error: uploadError } = await supabase.storage
-        .from('product-images')
-        .upload(filePath, file, { upsert: true })
-
-      if (uploadError) {
-        throw uploadError
+      const fd = new FormData()
+      fd.append('file', file)
+      fd.append('folder', 'products')
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd })
+      const data = await res.json()
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Upload failed')
       }
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('product-images')
-        .getPublicUrl(filePath)
-
-      setImageUrl(publicUrl)
+      setImageUrl(data.url)
     } catch (err: any) {
-      console.warn('Direct upload failed:', err)
-      setError('Could not upload photo directly. You can pick from our studio presets below.')
+      setError(err?.message || 'Could not upload photo. Ensure Supabase Storage is reachable.')
     } finally {
       setIsUploadingPhoto(false)
     }
@@ -148,10 +124,11 @@ export function NewProductForm({ collections }: { collections: CollectionOption[
       status,
       isFeatured,
       priceInr: priceNum,
+      priceUsd: priceUsd ? parseFloat(priceUsd) : undefined,
       colour: colour.trim() || 'Cognac',
       stockQuantity: parseInt(stockQuantity, 10) || 10,
       sku: sku.trim() || `CBR-${finalSlug.slice(0, 4).toUpperCase()}-001`,
-      imageUrl: imageUrl.trim() || '/images/hero/hero-briefcase.jpg',
+      imageUrl: imageUrl.trim(),
       materialDescription,
       dimensionsCm,
       personalisationEnabled,
@@ -370,49 +347,48 @@ export function NewProductForm({ collections }: { collections: CollectionOption[
             )}
           </div>
 
-          {/* Current Photo Preview */}
+          {/* Current Photo Preview or URL */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.75rem', background: 'var(--colour-parchment)', border: '1px solid var(--colour-border)' }}>
-            <div style={{ position: 'relative', width: '4rem', height: '4rem', backgroundColor: '#fff', overflow: 'hidden', border: '1px solid var(--colour-border)' }}>
-              <img
-                src={imageUrl}
-                alt="Selected piece"
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
+            <div style={{ position: 'relative', width: '4rem', height: '4rem', backgroundColor: '#fff', overflow: 'hidden', border: '1px solid var(--colour-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              {imageUrl ? (
+                <img
+                  src={imageUrl}
+                  alt="Selected piece"
+                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                />
+              ) : (
+                <span style={{ fontSize: '0.625rem', opacity: 0.45 }}>Pending</span>
+              )}
             </div>
-            <div>
-              <p style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--colour-espresso)' }}>
-                Active Piece Photo
-              </p>
-              <p style={{ fontSize: '0.75rem', opacity: 0.55, wordBreak: 'break-all' }}>
-                {imageUrl}
-              </p>
+            <div style={{ flex: 1 }}>
+              <label htmlFor="prod-img-url" className="form-label" style={{ fontSize: '0.75rem', marginBottom: '0.25rem' }}>
+                Image Path or Uploaded URL (optional)
+              </label>
+              <input
+                id="prod-img-url"
+                type="text"
+                className="form-input"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="/images/products/..."
+                style={{ fontSize: '0.8125rem' }}
+              />
             </div>
           </div>
 
-          {/* Studio Preset Quick Pick */}
-          <div>
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', opacity: 0.6, display: 'block', marginBottom: '0.5rem' }}>
-              Or choose from workshop library:
-            </span>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-              {PRESET_IMAGES.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => setImageUrl(preset.url)}
-                  className="btn btn-secondary btn-sm"
-                  style={{
-                    fontSize: '0.75rem',
-                    padding: '0.25rem 0.625rem',
-                    borderColor: imageUrl === preset.url ? 'var(--colour-cognac)' : undefined,
-                    color: imageUrl === preset.url ? 'var(--colour-cognac)' : undefined,
-                    fontWeight: imageUrl === preset.url ? 600 : 400,
-                  }}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
+          <div className="form-group" style={{ margin: 0, maxWidth: '14rem' }}>
+            <label className="form-label" htmlFor="prod-price-usd">
+              USD Price ($) — Optional
+            </label>
+            <input
+              id="prod-price-usd"
+              type="number"
+              className="form-input"
+              value={priceUsd}
+              onChange={(e) => setPriceUsd(e.target.value)}
+              placeholder="e.g. 189"
+              min="0"
+            />
           </div>
         </div>
       </div>

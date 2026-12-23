@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { createRazorpayOrder, isRazorpayConfigured } from '@/lib/razorpay'
 import { verifyProductPrice, getVariantStock } from '@/lib/products/queries'
-import { isValidUUID, getFallbackVariant } from '@/lib/products/fallback-data'
+import { isValidUUID } from '@/lib/utils'
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit'
+import { setGuestOrderAccessCookie } from '@/lib/orders/access'
 import { CreateOrderSchema } from '@/lib/validation'
 import { isCurrencyEnabled } from '@/lib/currency'
 import { createClient } from '@/lib/supabase/server'
@@ -15,6 +17,15 @@ function generateOrderNumber(): string {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req)
+    const rl = checkRateLimit(`orders_create:${ip}`, 15, 60_000)
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many order attempts. Please wait a minute before trying again.' },
+        { status: 429 }
+      )
+    }
+
     const body = await req.json()
 
     // --- Input validation ---
@@ -124,14 +135,7 @@ export async function POST(req: NextRequest) {
       }
 
       if (!vi.product_name_snapshot) {
-        const fallback = getFallbackVariant(vi.variant_id)
-        if (fallback) {
-          vi.product_name_snapshot = fallback.productName
-          vi.variant_colour_snapshot = fallback.colour
-          vi.variant_sku_snapshot = vi.variant_id
-        } else {
-          vi.product_name_snapshot = 'Handcrafted Leather Piece'
-        }
+        vi.product_name_snapshot = 'Handcrafted Leather Piece'
       }
     }
 
@@ -237,12 +241,14 @@ export async function POST(req: NextRequest) {
 
     // --- Create Razorpay order (if configured) ---
     if (!isRazorpayConfigured()) {
-      return NextResponse.json({
+      const res = NextResponse.json({
         order_id: order.id,
         order_number: orderNumber,
         error: 'payment_not_configured',
         message: 'Razorpay is not configured. Order created but payment cannot proceed.',
       }, { status: 200 })
+      await setGuestOrderAccessCookie(res, order.id)
+      return res
     }
 
     let razorpayOrder
@@ -272,7 +278,7 @@ export async function POST(req: NextRequest) {
       currency,
     })
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       order_id: order.id,
       order_number: orderNumber,
       razorpay_order_id: razorpayOrder.id,
@@ -280,6 +286,8 @@ export async function POST(req: NextRequest) {
       razorpay_amount: totalMinor,
       currency,
     })
+    await setGuestOrderAccessCookie(res, order.id)
+    return res
   } catch (err) {
     console.error('[create-order] unexpected', err)
     return NextResponse.json({ error: 'Internal server error.' }, { status: 500 })

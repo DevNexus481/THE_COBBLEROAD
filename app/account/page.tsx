@@ -3,6 +3,9 @@ import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { formatAmount } from '@/lib/currency'
 import { User, Package, LogOut, Shield } from 'lucide-react'
+import { AccountClient, type SavedAddress } from './AccountClient'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata = { title: 'My Account — THE COBBLEROAD' }
 
@@ -10,13 +13,15 @@ export default async function AccountPage() {
   const user = await requireAuth()
   const supabase = await createClient()
 
-  const [profileResult, ordersResult] = await Promise.allSettled([
-    supabase.from('profiles').select('full_name, email, role, created_at').eq('id', user.id).single(),
-    supabase.from('orders').select('id, order_number, status, total_minor, currency, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(10),
+  const [profileResult, ordersResult, addressesResult] = await Promise.allSettled([
+    supabase.from('profiles').select('full_name, email, phone, role, created_at').eq('id', user.id).single(),
+    supabase.from('orders').select('id, order_number, status, total_minor, currency, tracking_number, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(20),
+    supabase.from('addresses').select('*').eq('user_id', user.id).order('is_default', { ascending: false }).order('created_at', { ascending: false }),
   ])
 
   const profile = profileResult.status === 'fulfilled' ? profileResult.value.data : null
   const orders = ordersResult.status === 'fulfilled' ? (ordersResult.value.data ?? []) : []
+  const addresses: SavedAddress[] = addressesResult.status === 'fulfilled' ? ((addressesResult.value.data ?? []) as SavedAddress[]) : []
 
   const STATUS_BADGE: Record<string, { bg: string; color: string; label: string }> = {
     paid: { bg: '#d1fae5', color: '#065f46', label: 'Paid' },
@@ -133,6 +138,12 @@ export default async function AccountPage() {
             )}
           </div>
         </div>
+
+        <AccountClient
+          initialFullName={profile?.full_name ?? ''}
+          initialPhone={profile?.phone ?? ''}
+          initialAddresses={addresses}
+        />
       </div>
     </div>
   )
