@@ -3,48 +3,63 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { Eye, EyeOff, AlertTriangle, ArrowRight } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { SignInSchema } from '@/lib/validation'
 import { AuthShell } from '@/components/auth/AuthShell'
 
-type SignInData = z.infer<typeof SignInSchema>
-
 export default function LoginPage() {
   const router = useRouter()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const { register, handleSubmit, formState: { errors } } = useForm<SignInData>({
-    resolver: zodResolver(SignInSchema),
-  })
-
-  async function onSubmit(data: SignInData) {
-    setIsSubmitting(true)
+  async function handleFormSubmit(e: React.FormEvent) {
+    e.preventDefault()
     setServerError(null)
-    const supabase = createClient()
+    setFieldErrors({})
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: data.email,
-      password: data.password,
+    const parsed = SignInSchema.safeParse({
+      email: email.trim(),
+      password,
     })
 
-    if (error) {
-      setServerError('Invalid email or password. Please try again.')
-      setIsSubmitting(false)
+    if (!parsed.success) {
+      const errs = parsed.error.flatten().fieldErrors
+      setFieldErrors({
+        email: errs.email?.[0],
+        password: errs.password?.[0],
+      })
       return
     }
 
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('cbr:admin-login'))
-    }
+    setIsSubmitting(true)
+    try {
+      const supabase = createClient()
+      const { error } = await supabase.auth.signInWithPassword({
+        email: parsed.data.email,
+        password: parsed.data.password,
+      })
 
-    router.push('/account')
-    router.refresh()
+      if (error) {
+        setServerError(error.message || 'Invalid email or password. Please try again.')
+        setIsSubmitting(false)
+        return
+      }
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('cbr:admin-login'))
+      }
+
+      router.push('/account')
+      router.refresh()
+    } catch (err: any) {
+      setServerError(err?.message || 'Unable to reach authentication service. Please try again.')
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -53,18 +68,19 @@ export default function LoginPage() {
       title="Welcome Back"
       subtitle="Sign in to track your orders, saved addresses, and bespoke leather pieces."
     >
-      <form onSubmit={handleSubmit(onSubmit)} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1.125rem' }}>
+      <form onSubmit={handleFormSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1.125rem' }}>
         <div className="form-group" style={{ margin: 0 }}>
           <label htmlFor="email" className="form-label">Email Address</label>
           <input
             id="email"
             type="email"
-            {...register('email')}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="form-input"
             autoComplete="email"
             placeholder="you@example.com"
           />
-          {errors.email && <p className="form-error">{errors.email.message}</p>}
+          {fieldErrors.email && <p className="form-error">{fieldErrors.email}</p>}
         </div>
 
         <div className="form-group" style={{ margin: 0 }}>
@@ -86,32 +102,40 @@ export default function LoginPage() {
             <input
               id="password"
               type={showPassword ? 'text' : 'password'}
-              {...register('password')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="form-input"
               autoComplete="current-password"
               placeholder="Enter your password"
-              style={{ paddingRight: '2.75rem' }}
+              style={{ paddingRight: '3rem' }}
             />
             <button
               type="button"
+              id="toggle-password-btn"
               onClick={() => setShowPassword((p) => !p)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
               style={{
                 position: 'absolute',
-                right: '0.75rem',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'none',
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: '2.75rem',
+                zIndex: 10,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'transparent',
                 border: 'none',
                 cursor: 'pointer',
                 color: 'var(--colour-charcoal)',
-                opacity: 0.55,
+                opacity: 0.7,
               }}
             >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
-          {errors.password && <p className="form-error">{errors.password.message}</p>}
+          {fieldErrors.password && <p className="form-error">{fieldErrors.password}</p>}
         </div>
 
         {serverError && (

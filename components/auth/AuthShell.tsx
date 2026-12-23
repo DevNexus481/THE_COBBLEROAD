@@ -14,12 +14,12 @@ export function AuthShell({ eyebrow, title, subtitle, children }: AuthShellProps
   return (
     <section
       style={{
-        minHeight: 'calc(100vh - 7.5rem)',
+        minHeight: 'calc(100vh - 5.5rem)',
         backgroundColor: 'var(--colour-paper)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '3rem 1.25rem',
+        padding: '2.25rem 1.25rem',
       }}
     >
       <div className="auth-card-frame">

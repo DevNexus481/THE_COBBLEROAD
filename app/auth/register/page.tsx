@@ -2,52 +2,70 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { Eye, EyeOff, AlertTriangle, CheckCircle, ArrowRight } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { SignUpSchema } from '@/lib/validation'
 import { AuthShell } from '@/components/auth/AuthShell'
 
-type SignUpData = z.infer<typeof SignUpSchema>
-
 export default function RegisterPage() {
+  const [fullName, setFullName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<{ full_name?: string; email?: string; password?: string }>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const { register, handleSubmit, formState: { errors } } = useForm<SignUpData>({
-    resolver: zodResolver(SignUpSchema),
-  })
-
-  async function onSubmit(data: SignUpData) {
-    setIsSubmitting(true)
+  async function handleFormSubmit(e: React.FormEvent) {
+    e.preventDefault()
     setServerError(null)
-    const supabase = createClient()
+    setFieldErrors({})
 
-    const { error } = await supabase.auth.signUp({
-      email: data.email,
-      password: data.password,
-      options: {
-        data: { full_name: data.full_name },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
+    const parsed = SignUpSchema.safeParse({
+      full_name: fullName.trim(),
+      email: email.trim(),
+      password,
     })
 
-    if (error) {
-      if (error.message.includes('already registered')) {
-        setServerError('An account with this email already exists. Please sign in.')
-      } else {
-        setServerError(error.message)
-      }
-      setIsSubmitting(false)
+    if (!parsed.success) {
+      const errs = parsed.error.flatten().fieldErrors
+      setFieldErrors({
+        full_name: errs.full_name?.[0],
+        email: errs.email?.[0],
+        password: errs.password?.[0],
+      })
       return
     }
 
-    setSuccess(true)
-    setIsSubmitting(false)
+    setIsSubmitting(true)
+    try {
+      const supabase = createClient()
+      const { error } = await supabase.auth.signUp({
+        email: parsed.data.email,
+        password: parsed.data.password,
+        options: {
+          data: { full_name: parsed.data.full_name },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      })
+
+      if (error) {
+        if (error.message.includes('already registered')) {
+          setServerError('An account with this email already exists. Please sign in.')
+        } else {
+          setServerError(error.message)
+        }
+        setIsSubmitting(false)
+        return
+      }
+
+      setSuccess(true)
+      setIsSubmitting(false)
+    } catch (err: any) {
+      setServerError(err?.message || 'Registration failed. Please try again.')
+      setIsSubmitting(false)
+    }
   }
 
   if (success) {
@@ -76,17 +94,32 @@ export default function RegisterPage() {
       title="Create Account"
       subtitle="Join to track orders, save shipping addresses, and manage bespoke requests."
     >
-      <form onSubmit={handleSubmit(onSubmit)} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1.125rem' }}>
+      <form onSubmit={handleFormSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1.125rem' }}>
         <div className="form-group" style={{ margin: 0 }}>
           <label htmlFor="full_name" className="form-label">Full Name</label>
-          <input id="full_name" {...register('full_name')} className="form-input" autoComplete="name" placeholder="Arjun Mehta" />
-          {errors.full_name && <p className="form-error">{errors.full_name.message}</p>}
+          <input
+            id="full_name"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className="form-input"
+            autoComplete="name"
+            placeholder="Arjun Mehta"
+          />
+          {fieldErrors.full_name && <p className="form-error">{fieldErrors.full_name}</p>}
         </div>
 
         <div className="form-group" style={{ margin: 0 }}>
           <label htmlFor="email" className="form-label">Email Address</label>
-          <input id="email" type="email" {...register('email')} className="form-input" autoComplete="email" placeholder="you@example.com" />
-          {errors.email && <p className="form-error">{errors.email.message}</p>}
+          <input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="form-input"
+            autoComplete="email"
+            placeholder="you@example.com"
+          />
+          {fieldErrors.email && <p className="form-error">{fieldErrors.email}</p>}
         </div>
 
         <div className="form-group" style={{ margin: 0 }}>
@@ -95,22 +128,39 @@ export default function RegisterPage() {
             <input
               id="password"
               type={showPassword ? 'text' : 'password'}
-              {...register('password')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="form-input"
               autoComplete="new-password"
               placeholder="Minimum 8 characters"
-              style={{ paddingRight: '2.75rem' }}
+              style={{ paddingRight: '3rem' }}
             />
             <button
               type="button"
               onClick={() => setShowPassword((p) => !p)}
               aria-label={showPassword ? 'Hide' : 'Show'}
-              style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', opacity: 0.55 }}
+              aria-pressed={showPassword}
+              style={{
+                position: 'absolute',
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: '2.75rem',
+                zIndex: 10,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                color: 'var(--colour-charcoal)',
+                opacity: 0.7,
+              }}
             >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
-          {errors.password && <p className="form-error">{errors.password.message}</p>}
+          {fieldErrors.password && <p className="form-error">{fieldErrors.password}</p>}
         </div>
 
         {serverError && (

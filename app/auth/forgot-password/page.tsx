@@ -2,35 +2,32 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { AlertTriangle, CheckCircle, ArrowLeft, ArrowRight } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { ForgotPasswordSchema } from '@/lib/validation'
 import { AuthShell } from '@/components/auth/AuthShell'
 
-type ForgotData = z.infer<typeof ForgotPasswordSchema>
-
 export default function ForgotPasswordPage() {
+  const [email, setEmail] = useState('')
+  const [fieldError, setFieldError] = useState<string | null>(null)
   const [serverError, setServerError] = useState<string | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<ForgotData>({
-    resolver: zodResolver(ForgotPasswordSchema),
-  })
-
-  async function onSubmit(data: ForgotData) {
-    setIsSubmitting(true)
+  async function handleFormSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setFieldError(null)
     setServerError(null)
-    const supabase = createClient()
 
-    const { error } = await supabase.auth.resetPasswordForEmail(data.email, {
+    const parsed = ForgotPasswordSchema.safeParse({ email: email.trim() })
+    if (!parsed.success) {
+      setFieldError(parsed.error.flatten().fieldErrors.email?.[0] || 'Valid email required')
+      return
+    }
+
+    setIsSubmitting(true)
+    const supabase = createClient()
+    const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
       redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset-password`,
     })
 
@@ -40,7 +37,7 @@ export default function ForgotPasswordPage() {
       return
     }
 
-    setSentTo(data.email)
+    setSentTo(parsed.data.email)
     setIsSubmitting(false)
   }
 
@@ -70,18 +67,19 @@ export default function ForgotPasswordPage() {
       title="Reset Password"
       subtitle="Enter your registered email address and we will send a secure recovery link."
     >
-      <form onSubmit={handleSubmit(onSubmit)} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1.125rem' }}>
+      <form onSubmit={handleFormSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1.125rem' }}>
         <div className="form-group" style={{ margin: 0 }}>
           <label htmlFor="forgot-email" className="form-label">Email Address</label>
           <input
             id="forgot-email"
             type="email"
-            {...register('email')}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="form-input"
             autoComplete="email"
             placeholder="you@example.com"
           />
-          {errors.email && <p className="form-error">{errors.email.message}</p>}
+          {fieldError && <p className="form-error">{fieldError}</p>}
         </div>
 
         {serverError && (

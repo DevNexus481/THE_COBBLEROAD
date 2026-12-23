@@ -3210,7 +3210,7 @@ button {
 .auth-card-visual {
   display: none;
   position: relative;
-  min-height: 32rem;
+  min-height: 28rem;
   background-color: var(--colour-espresso);
 }
 
@@ -3273,4 +3273,9 @@ button {
   font-weight: 600;
   color: var(--colour-charcoal);
   margin-bottom: 0.4rem;
+}
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
 }

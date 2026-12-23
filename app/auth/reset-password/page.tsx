@@ -82,15 +82,30 @@ export default function ResetPasswordPage() {
               required
               minLength={8}
               placeholder="Minimum 8 characters"
-              style={{ paddingRight: '2.75rem' }}
+              style={{ paddingRight: '3rem' }}
             />
             <button
               type="button"
               onClick={() => setShowPassword((p) => !p)}
               aria-label={showPassword ? 'Hide' : 'Show'}
-              style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', opacity: 0.55 }}
+              aria-pressed={showPassword}
+              style={{
+                position: 'absolute',
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: '2.75rem',
+                zIndex: 10,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                opacity: 0.7,
+              }}
             >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
         </div>
